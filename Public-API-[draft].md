@@ -1,9 +1,9 @@
 ## Table of contents
-* [Introduction](#Introduction)
-* [Conventions](#Conventions)
-* [Session](#Session)
-* [Requests](#Requests)
- * [`init`](#`init`)
+* [Introduction](#introduction)
+* [Conventions](#conventions)
+* [Session](#session)
+* [Requests](#requests)
+ * [`init`](#init)
 
 ## Introduction
 
