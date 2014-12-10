@@ -12,11 +12,11 @@ The transport layer should provide a reliable message delivery facilities. Messa
 
 ## Session
 
-Session consists of a series of interactions. Each interaction must consist of at one request and at least one response. Request and response are messages. Client must be an initiator of the session. Client must not send responses, and server must not send requests. Server must send messages only as a response to the client's requests. Server may send more than one response to one request. Client may send new requests without waiting for the response for the previous request.
+Session consists of a series of interactions. Each interaction must consist of at one request and at least one response. Request and response are messages. Client must be an initiator of the session. Client must not send responses, and server must not send requests. Server must send messages only in response to the client's requests. Server may send more than one response to one request.
 
 ## Requests
 
-The request must be a `JSON` object of the following schema:
+The request should be a `JSON` object of the following schema:
 
 ```json
 {
@@ -139,12 +139,6 @@ The request must be a `JSON` object of the following schema:
 }
 ```
 
-### `init` request
-
-The `init` request is sent to initiate a session. Client must not send any requests before the `init` request.
-
-Server must respond to this request with `error` or `capabilities` message.
-
 ### Use file
 
 The `use-file` request is sent to direct the server to use the specified file as a target of analysis. Server must respond to this request with either of this responses:
@@ -226,7 +220,7 @@ Response message must be a `JSON` with the following schema:
 {
     "$schema": "http://json-schema.org/draft-04/schema#",
     "title": "Response",
-    "description": "A reply from a Server to a Client",
+    "description": "A reply from Server to Client",
     "type": "object",
     "properties": {
         "id" : {
@@ -244,8 +238,14 @@ Response message must be a `JSON` with the following schema:
             "type" : {"$ref" : "#/definitions/error"}
         },
 
+        "capabilities" : {
+            "description" : "a set of capabilities support by Server"
+            "type" : {"$ref" : "#/definitions/capabilities"}
+        },
+
         "image" : {
-            "description" : "binary container description"
+            "description" : "binary container description",
+            "type" : {"$ref" : "#/definitions/image"}
         },
 
         "symbols" : {
@@ -288,6 +288,31 @@ Response message must be a `JSON` with the following schema:
                 }
             },
             "required" : ["description", "severity"]
+        },
+
+        "capabilities" : {
+            "type" : "object",
+            "properties" : {
+                "versions" : {
+                    "description" : "a set of supported protocol versions",
+                    "type" : "stringArray"
+                },
+                "loaders" : {
+                    "description" : "a set of supported file loaders",
+                    "type" : "array",
+                    "minItems" : 1,
+                    "uniqueItems" : true,
+                    "items" : {"type" : {"$ref" : "#/definitions/loader"}}
+                },
+                "disassemblers" : {
+                    "description" : "a set of supported disassemblers backend",
+                    "type" : "array",
+                    "minItems" : 1,
+                    "uniqueItems" : true,
+                    "items" : {"type" : {"$ref" : "#/definitions/disassembler"}}
+                }
+            },
+            "required" : ["versions", "loaders", "disassemblers"]
         },
         "symbol" : {
             "type" : "object",
@@ -335,15 +360,40 @@ Response message must be a `JSON` with the following schema:
         "insn" : {
             "type" : "object",
             "properties" : {
-                "basic" : {
-                    "title" : "Basic Instruction",
-                    "description" : "Target agnostic machine instruction",
+                "name" : {
+                    "title" : "Instruction name",
+                    "description" : "Name accroding to the disassembler backend in use",
                     "type" : "string",
                 },
+                "size" : {
+                    "description" : "Instruction size in bytes",
+                    "type" : "integer"
+                },
+                "addr" : {
+                    "description" : "Address of the first byte of the instruction",
+                    "type" : "integer"
+                },
+                "asm" : {
+                    "description" : "Instruction representation in a target assembler",
+                    "type" : "string"
+                },
+                "ops" : {
+                    "descrption" : "An array of operators, according to the disassembler",
+                    "type" : "array",
+                    "minItems" : 0,
+                    "items" : {"type" : "string"}
+                },
+                "kinds" : {
+                    "descrption" : "A set of kinds appropriate for the instruction",
+                    "type" : "array",
+                    "minItems" : 0,
+                    "uniqueItems" : true,
+                    "items" : {"type" : "string"}
+                }
                 "target" : {
                     "title" : "Target Instruction",
                     "description" : "Target specific machine instruction",
-                    "type" : "string",
+                    "type" : "string"
                 },
                 "bil" : {
                     "description" : "BIL Instructions",
@@ -353,7 +403,61 @@ Response message must be a `JSON` with the following schema:
                 }
             },
 
-            "required" : ["basic"]
+            "required" : ["size", "addr", "asm"]
+        },
+
+        "loader" : {
+            "description" : "Capabilities of binary container parser"
+            "type" : "object",
+            "properties" : {
+                "formats" : {
+                    "description" : "Set of supported file formats",
+                    "type" : "stringArray"
+                },
+                "architectures" : {
+                    "description" : "Set of supported architectures",
+                    "type" : "stringArray",
+                },
+                "symbols" : {
+                    "description" : "Capability to read symbol information",
+                    "type" : "array",
+                    "minItems" : 0,
+                    "items" : {
+                        "type" : "string",
+                        "anyOf" : ["symtab", "debug"],
+                    }
+                }
+            }
+        },
+
+        "disassembler" : {
+            "description" : "capabilities of disassembler",
+            "type" : "object",
+            "properties" : {
+                "kinds" : {
+                    "description" : "set of understandable kinds",
+                    "type" : "array",
+                    "items" : {"type" : "string"},
+                    "minItems" : 1,
+                    "uniqueItems" : true
+                },
+                "has-name" : {
+                    "description" : "can provide instruction name",
+                    "type" : "boolean",
+                },
+                "has-ops" : {
+                    "description" : "can provide instruction operands",
+                    "type" : "boolean",
+                },
+                "has-target" : {
+                    "description" : "can provide lifted target instruction",
+                    "type" : "boolean",
+                },
+                "has-bil" : {
+                    "description" : "can provide BIL",
+                    "type" : "boolean",
+                },
+            }
         }
     }
 }
