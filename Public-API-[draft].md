@@ -1,0 +1,169 @@
+## Introduction
+
+This is a draft for a public API for BAP Server. The BAP server is an application that can provide BAP as a service to the third party applications, written in any language. We will refer to a BAP server as SERVER, and to third party application as a CLIENT. This document describes only the application protocol, the underlying transport protocol is out of the scope of the document.
+
+## Conventions
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](http://tools.ietf.org/html/rfc2119) .
+
+## Requirements for the Transport Layer
+
+The transport layer should provide a reliable message delivery facilities. Messages must be sent and received in an atomic way. The order of messages must not shuffle. Also, transport layer should provide authentication and ensure the security of the channel, in assumptions that the transported information can be evaluated.
+
+## Session
+
+Session consists of a series of interactions. Each interaction must consist of at one request and at least one response. Request and response are messages. Client must be an initiator of the session. Client must not send responses, and server must not send requests. Server must send messages only as a response to the client's requests. Server may send more than one response to one request.
+
+## Requests
+
+The request should be a `JSON` object of the following schema:
+
+```json
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "title": "Request",
+    "description": "A request from Client to Server",
+    "type": "object",
+    "properties": {
+        "id" : {
+            "description" : "unique for the client side identifier",
+            "type" : "integer",
+        },
+
+        "use-file" : {
+            "title": "Command use-file",
+            "description": "Target BAP onto specified path",
+            "type" : {"$ref" : "#/definitions/use-file"},
+        },
+
+        "use-string" : {
+            "title": "Command use-string",
+            "description": "Target BAP onto specified data represented by a string",
+            "type" : {"$ref" : "#/definitions/use-string"},
+        },
+
+        "set-position" : {
+            "title": "Command set-position",
+            "description": "Target BAP onto specified position in the data",
+            "type" : {"$ref" : "#/definitions/set-position"},
+        },
+
+        "disassemble" : {
+            "title" : "Disassemble command",
+            "description": "Disassemble the specified region",
+            "type" : {"$ref" : "#/definitions/disassemble"},
+        }
+    },
+    "required" : ["id"],
+    "minProperties" : 1,
+    "maxProperties" : 2,
+
+    "definitions" : {
+        "use-file" : {
+            "type" : "object",
+            "properties": {
+                "path" : {
+                    "description" : "file path",
+                    "type" : "string",
+                },
+
+                "loader" : {
+                    "description" : "what backend to use",
+                    "type" : "string",
+                }
+            },
+            "required" : ["path"]
+        },
+        "use-string" : {
+            "type": "object",
+            "properties": {
+                "data" : {
+                    "description" : "actual data",
+                    "type" : "string",
+                },
+
+                "format" : {
+                    "description" : "how to interpret the string",
+                    "type" : "string",
+                    "oneOf" : ["escaped-ascii"]
+                },
+
+                "arch" : {
+                    "description" : "target architecture",
+                    "type" : "string",
+                }
+            },
+            "required" : ["data", "format", "arch"],
+        },
+
+        "set-position" : {
+            "type": "object",
+            "properties": {
+                "offset" : {
+                    "description" : "offset in octets from the start of the data",
+                    "type" : "integer",
+                    "minimum" : 0,
+                },
+
+                "size" : {
+                    "description" : "maximum offset",
+                    "type" : "integer",
+                    "minimum" : 1,
+                }
+            },
+            "required" : ["offset"]
+        },
+
+        "disassemble" : {
+            "type": "object",
+            "properties": {
+                "stop-conditions" : {
+                    "description" : "A set of stop conditions",
+                    "type" : "stringArray",
+                }
+            },
+        }
+    }
+}
+```
+
+### Use file
+
+The `use-file` request is sent to direct the server to use the specified file as a target of analysis. Server must respond to this request with either of this responses:
+ * `error` 
+ * `image`
+
+
+The server may react with additional responses. 
+
+Example of the request
+```json
+{
+    "id" : 12,
+    "use-file" : {
+        "path"    : "/bin/ls",
+        "loader"  : "bap-elf",
+    }
+}
+```
+
+### Use String
+
+The `use-string` may be used instead of `use-file` request if the calling side want to provide an arbitrary data for analyzing. The data shouldn't contain any meta data, and it wouldn't be parsed as a binary container.
+Since no meta data exists, a client side must define an instruction set, using `arch` property.
+
+The server must respond to this request with the `error` or `empty` responses. 
+
+Example:
+
+```json
+{
+    "id" : 15,
+    "use-string" : {
+        "format"  : "escaped-ascii",
+        "arch"    : "arm",
+        "data"    : "\\x10\\x12"
+    }
+}
+```
+
