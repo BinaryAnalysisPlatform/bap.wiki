@@ -5,7 +5,7 @@ This documents describes Binary Analysis Platform (BAP) library public API. The 
 ## Table Of Contents
 * [Introduction](#introduction)
 * [Conventions](#conventions)
-* [Transport Layer](#transport layer)
+* [Transport Layer](#transport-layer)
 * [Session](#session)
 * [Requests](#requests)
  * [`init`](#init)
