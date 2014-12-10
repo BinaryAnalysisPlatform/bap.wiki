@@ -239,7 +239,7 @@ Response message must be a `JSON` with the following schema:
         },
 
         "capabilities" : {
-            "description" : "a set of capabilities support by Server"
+            "description" : "a set of capabilities support by Server",
             "type" : {"$ref" : "#/definitions/capabilities"}
         },
 
@@ -389,7 +389,7 @@ Response message must be a `JSON` with the following schema:
                     "minItems" : 0,
                     "uniqueItems" : true,
                     "items" : {"type" : "string"}
-                }
+                },
                 "target" : {
                     "title" : "Target Instruction",
                     "description" : "Target specific machine instruction",
@@ -407,7 +407,7 @@ Response message must be a `JSON` with the following schema:
         },
 
         "loader" : {
-            "description" : "Capabilities of binary container parser"
+            "description" : "Capabilities of binary container parser",
             "type" : "object",
             "properties" : {
                 "formats" : {
