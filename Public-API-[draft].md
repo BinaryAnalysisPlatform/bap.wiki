@@ -1,3 +1,10 @@
+## Table of contents
+* [Introduction](#Introduction)
+* [Conventions](#Conventions)
+* [Session](#Session)
+* [Requests](#Requests)
+ * [`init`](#`init`)
+
 ## Introduction
 
 This is a draft for a public API for BAP Server. The BAP server is an application that can provide BAP as a service to the third party applications, written in any language. We will refer to a BAP server as SERVER, and to third party application as a CLIENT. This document describes only the application protocol, the underlying transport protocol is out of the scope of the document.
