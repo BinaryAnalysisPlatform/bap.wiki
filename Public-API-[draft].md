@@ -596,6 +596,25 @@ This message must be sent in response to `use-file` command, if no error conditi
 }
 ```
 
+### `sections`
+
+This message must be sent in response to `use-file` command, if no error conditions have occurred. Server may still send this message, if error conditions have occurred. This message contains information about sections found in the binary container. Example
+
+```json
+{
+    "id" : 34324,
+    "request" : 12,
+    "sections" : [
+        {
+            "name" : "data",
+            "perm" : ["r"],
+            "addr" : 2147483648,
+            "size" : 16384,
+            "off"  : 64,
+        }
+    ]
+}
+```
 
 ### `insns`
 
