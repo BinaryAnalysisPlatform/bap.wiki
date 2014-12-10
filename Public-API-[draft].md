@@ -244,7 +244,7 @@ Example:
 ```json
 {
     "id" : 15,
-    "use-string" : {
+    "use-data" : {
         "arch"    : "arm",
         "uri"     : "ipc:/tmp/bap/15"
     }
