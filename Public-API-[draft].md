@@ -276,7 +276,6 @@ Response message must be a `JSON` object with the following schema:
             "description" : "the array of insns",
             "type" : "array",
             "minItems" : 1,
-            "uniqueItems" : true,
             "items" : {"type" : {"$ref" : "#/definitions/insn"}}
         },
     },
@@ -577,3 +576,28 @@ This message must be sent in response to `use-file` command, if there're no erro
     }
 }
 ```
+
+### `insns`
+
+This message must be send in response to `disassemble` command if no error conditions are occurred. Server may still send this message, if error condition has occurred. Server must send all instructions disassembled by the `request` in one message.
+
+Example:
+
+```json
+{
+    "id"     : 4256,
+    "request" : 17,
+    "insns" : [
+        {
+            "name"  : "MOVi",
+            "size"  : 4,
+            "addr"  : 262144,
+            "asm"   : "mov r0, #5",
+            "ops"   : [ "Reg(\"R0\")", "Imm(5)", "Imm(14)", "Reg(\"Nil\")", "Reg(\"Nil\")"],
+            "kinds" : ["Call()"],
+            "target": "MOVi(Reg(R0()), Imm(5), Imm(14), Reg(Nil()), Reg(Nil()))",
+            "bil"   : ["Move(Var('R0', Imm(32)), Int(5))"]
+        }
+    ]
+}
+``` 
