@@ -139,7 +139,7 @@ The request must be a `JSON` object of the following schema:
 }
 ```
 
-# `init` request
+### `init` request
 
 The `init` request is sent to initiate a session. Client must not send any requests before the `init` request.
 
