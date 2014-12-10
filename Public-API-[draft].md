@@ -1,9 +1,20 @@
-## Table of contents
 * [Introduction](#introduction)
 * [Conventions](#conventions)
+* [Transport Layer](#transport layer)
 * [Session](#session)
 * [Requests](#requests)
  * [`init`](#init)
+ * [`use-file`](#use-file)
+ * [`use-string`](#use-string)
+ * [`set-position`](#set-position)
+ * [`disassemble`](#disassemble)
+* [Responses](#responses)
+ * [`error`](#error)
+ * [`capabilities`](#capabilities)
+ * [`image`](#image)
+ * [`symbols`](#symbols)
+ * [`sections`](#sections)
+ * [`insns`](#insns)
 
 ## Introduction
 
@@ -13,7 +24,7 @@ This is a draft for a public API for BAP Server. The BAP server is an applicatio
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](http://tools.ietf.org/html/rfc2119) .
 
-## Requirements for the Transport Layer
+## Transport Layer
 
 The transport layer should provide a reliable message delivery facilities. Messages must be sent and received in an atomic way. The order of messages must not shuffle. Also, transport layer should provide authentication and ensure the security of the channel, in assumptions that the transported information can be evaluated.
 
