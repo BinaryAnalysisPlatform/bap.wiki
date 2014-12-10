@@ -134,7 +134,7 @@ The `use-file` request is sent to direct the server to use the specified file as
  * `image`
 
 
-The server may react with additional responses. 
+The server may react with additional responses, like `symbols` or `sections`.
 
 Example of the request
 ```json
@@ -147,7 +147,7 @@ Example of the request
 }
 ```
 
-### Use String
+### Use string
 
 The `use-string` may be used instead of `use-file` request if the calling side want to provide an arbitrary data for analyzing. The data shouldn't contain any meta data, and it wouldn't be parsed as a binary container.
 Since no meta data exists, a client side must define an instruction set, using `arch` property.
@@ -163,6 +163,39 @@ Example:
         "format"  : "escaped-ascii",
         "arch"    : "arm",
         "data"    : "\\x10\\x12"
+    }
+}
+```
+
+### Set position
+
+The `set-position` message is used to target Server at the specific point in the data. It can be also used to limit the extent of data. 
+
+Example:
+
+```json
+{
+    "id" : 255,
+    "set-position" : {
+        "offset"  : "0",
+        "size"    : "1024"
+    }
+}
+```
+
+### Disassemble
+
+The `disassemble` command is used to start the disassembling of the specified data. The data must be specified before this command by a client side with either `use-file` or `use-string` command.
+
+The server must respond with  `insns` or `error` messages. The server may still response with `insns` message even when the error has occurred. In that case `insns` message should be sent before the `error` command.
+
+Example:
+
+```json
+{
+    "id" : 17,
+    "disassemble" : {
+        "stop-conditions" : ["isCall()"]
     }
 }
 ```
