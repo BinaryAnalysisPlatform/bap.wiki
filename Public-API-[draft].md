@@ -148,7 +148,7 @@ The request should be a `JSON` object of the following schema:
 
                 "address" : {
                     "description" : "virtual address of the first byte",
-                    "type" : int,
+                    "type" : "int",
                     "default" : 0,
                 }
 
