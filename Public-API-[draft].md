@@ -12,11 +12,11 @@ The transport layer should provide a reliable message delivery facilities. Messa
 
 ## Session
 
-Session consists of a series of interactions. Each interaction must consist of at one request and at least one response. Request and response are messages. Client must be an initiator of the session. Client must not send responses, and server must not send requests. Server must send messages only as a response to the client's requests. Server may send more than one response to one request.
+Session consists of a series of interactions. Each interaction must consist of at one request and at least one response. Request and response are messages. Client must be an initiator of the session. Client must not send responses, and server must not send requests. Server must send messages only as a response to the client's requests. Server may send more than one response to one request. Client may send new requests without waiting for the response for the previous request.
 
 ## Requests
 
-The request should be a `JSON` object of the following schema:
+The request must be a `JSON` object of the following schema:
 
 ```json
 {
@@ -28,6 +28,12 @@ The request should be a `JSON` object of the following schema:
         "id" : {
             "description" : "unique for the client side identifier",
             "type" : "integer",
+        },
+
+        "init" : {
+            "title" : "initialize",
+            "description" : "initialize a session",
+            "type" : {"$ref" : "#definitions/init"}
         },
 
         "use-file" : {
@@ -59,6 +65,12 @@ The request should be a `JSON` object of the following schema:
     "maxProperties" : 2,
 
     "definitions" : {
+        "init"  : {
+            "type" : "object",
+            "propeties" : {
+                "version" : "string"
+            }
+        },
         "use-file" : {
             "type" : "object",
             "properties": {
@@ -121,11 +133,17 @@ The request should be a `JSON` object of the following schema:
                     "description" : "A set of stop conditions",
                     "type" : "stringArray",
                 }
-            },
+            }
         }
     }
 }
 ```
+
+# `init` request
+
+The `init` request is sent to initiate a session. Client must not send any requests before the `init` request.
+
+Server must respond to this request with `error` or `capabilities` message.
 
 ### Use file
 
