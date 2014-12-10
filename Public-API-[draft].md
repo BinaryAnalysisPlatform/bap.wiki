@@ -139,7 +139,14 @@ The request should be a `JSON` object of the following schema:
 }
 ```
 
-### Use file
+### `init` 
+
+The `init` request is sent to initiate a session. Client must not send any requests before the `init` request.
+
+Server must respond to this request with `error` or `capabilities` message.
+
+
+### `use-file`
 
 The `use-file` request is sent to direct the server to use the specified file as a target of analysis. Server must respond to this request with either of this responses:
  * `error` 
@@ -159,7 +166,7 @@ Example of the request
 }
 ```
 
-### Use string
+### `use-string`
 
 The `use-string` may be used instead of `use-file` request if the calling side want to provide an arbitrary data for analyzing. The data shouldn't contain any meta data, and it wouldn't be parsed as a binary container.
 Since no meta data exists, a client side must define an instruction set, using `arch` property.
@@ -179,7 +186,7 @@ Example:
 }
 ```
 
-### Set position
+### `set-position`
 
 The `set-position` message is used to target Server at the specific point in the data. It can be also used to limit the extent of data. 
 
