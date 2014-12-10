@@ -577,9 +577,29 @@ This message must be sent in response to `use-file` command, if there're no erro
 }
 ```
 
+### `symbols`
+
+This message must be sent in response to `use-file` command, if no error conditions have occurred. Server may still send this message, if error conditions have occurred. This message contains information about symbols found in the binary container. Example
+
+```json
+{
+    "id"     : 3423,
+    "request" : 12,
+    "symbols" : [
+        {
+            "name" : "get_args",
+            "addr" : 2147745792,
+            "size" : 256,
+            "is_function" : "true",
+        }
+    ]
+}
+```
+
+
 ### `insns`
 
-This message must be send in response to `disassemble` command if no error conditions are occurred. Server may still send this message, if error condition has occurred. Server must send all instructions disassembled by the `request` in one message.
+This message must be send in response to `disassemble` command if no error conditions have occurred. Server may still send this message, if error condition have occurred. Server must send all instructions disassembled by the `request` in one message.
 
 Example:
 
