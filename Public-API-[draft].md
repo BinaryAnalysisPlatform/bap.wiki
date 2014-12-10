@@ -167,3 +167,143 @@ Example:
 }
 ```
 
+## Responses 
+
+Response message must be a `JSON` with the following schema:
+
+```json
+{
+    "$schema": "http://json-schema.org/draft-04/schema#",
+    "title": "Response",
+    "description": "A reply from a Server to a Client",
+    "type": "object",
+    "properties": {
+        "id" : {
+            "description" : "identifier unique for the server side",
+            "type" : "integer",
+        },
+
+        "request" : {
+            "description": "An id of the request to which we're replying",
+            "type" : "interger",
+        },
+
+        "error" : {
+            "description" : "the request cannot be satisfied",
+            "type" : {"$ref" : "#/definitions/error"}
+        },
+
+        "image" : {
+            "description" : "binary container description"
+        },
+
+        "symbols" : {
+            "description" : "the array of symbols",
+            "type" : "array",
+            "minItems" : 1,
+            "uniqueItems" : true,
+            "items" : {"type" : {"$ref" : "#/definitions/symbol"}}
+        },
+
+        "sections" : {
+            "description" : "the array of sections",
+            "type" : "array",
+            "minItems" : 1,
+            "uniqueItems" : true,
+            "items" : {"type" : {"$ref" : "#/definitions/section"}}
+        },
+
+
+        "insns" : {
+            "description" : "the array of insns",
+            "type" : "array",
+            "minItems" : 1,
+            "uniqueItems" : true,
+            "items" : {"type" : {"$ref" : "#/definitions/insn"}}
+        },
+    },
+    "required" : ["id", "request"],
+    "minProperties" : 2,
+    "maxProperties" : 3,
+
+    "definitions" : {
+        "error" : {
+            "type" : "object",
+            "properties" : {
+                "description" : {"type" : "string"},
+                "severity" : {
+                    "type"  : "string",
+                    "oneOf" : ["critical", "error", "warning"]
+                }
+            },
+            "required" : ["description", "severity"]
+        },
+        "symbol" : {
+            "type" : "object",
+            "properties" : {
+                "name" : {"type" : "string"},
+                "addr" : {"type" : "integer"},
+                "size" : {"type" : "integer"},
+                "is_function" : {"type" : "boolean"},
+            },
+            "required" : ["addr"]
+        },
+        "section" : {
+            "type" : "object",
+            "properties" : {
+                "name" : {"type" : "string"},
+                "addr" : {"type" : "integer"},
+                "size" : {"type" : "integer"},
+                "off"  : {"type" : "integer"},
+                "perm" : {
+                    "type" : "array",
+                    "minItems" : 1,
+                    "maxItems" : 3,
+                    "uniqueItems" : true,
+                    "items" : {"type" : "string", "oneOf" : ["r", "w", "x"]}
+                },
+            },
+            "required" : ["addr", "off", "perm", "size"]
+        },
+
+        "image" : {
+            "type" : "object",
+            "properties" : {
+                "arch" : {"type" : "string"},
+                "entry_point" : {"type" : "integer"},
+                "addr_size" : {
+                    "type" : "integer",
+                    "oneOf" : [32, 64],
+                },
+                "endian" : {
+                    "type" : "string",
+                    "oneOf" : ["LittleEndian()", "BigEndian()"]
+                }
+            }
+        },
+        "insn" : {
+            "type" : "object",
+            "properties" : {
+                "basic" : {
+                    "title" : "Basic Instruction",
+                    "description" : "Target agnostic machine instruction",
+                    "type" : "string",
+                },
+                "target" : {
+                    "title" : "Target Instruction",
+                    "description" : "Target specific machine instruction",
+                    "type" : "string",
+                },
+                "bil" : {
+                    "description" : "BIL Instructions",
+                    "type" : "array",
+                    "minItems" : 0,
+                    "items" : {"type" : "string"}
+                }
+            },
+
+            "required" : ["basic"]
+        }
+    }
+}
+```
