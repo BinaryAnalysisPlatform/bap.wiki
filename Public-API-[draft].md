@@ -237,7 +237,7 @@ Response message must be a `JSON` object with the following schema:
 
         "request" : {
             "description": "An id of the request to which we're replying",
-            "type" : "integer",
+            "type" : "interger",
         },
 
         "error" : {
@@ -298,28 +298,32 @@ Response message must be a `JSON` object with the following schema:
         },
 
         "capabilities" : {
-            "type" : "object",
-            "properties" : {
-                "versions" : {
-                    "description" : "a set of supported protocol versions",
-                    "type" : "stringArray"
+            "type" : "array",
+            "minItems" : 1,
+            "items" : {
+                "type" : "object",
+                "properties" : {
+                    "version" : {
+                        "description" : "protocol version",
+                        "type" : "stringArray"
+                    },
+                    "loaders" : {
+                        "description" : "a set of supported file loaders",
+                        "type" : "array",
+                        "minItems" : 1,
+                        "uniqueItems" : true,
+                        "items" : {"type" : {"$ref" : "#/definitions/loader"}}
+                    },
+                    "disassemblers" : {
+                        "description" : "a set of supported disassemblers backend",
+                        "type" : "array",
+                        "minItems" : 1,
+                        "uniqueItems" : true,
+                        "items" : {"type" : {"$ref" : "#/definitions/disassembler"}}
+                    }
                 },
-                "loaders" : {
-                    "description" : "a set of supported file loaders",
-                    "type" : "array",
-                    "minItems" : 1,
-                    "uniqueItems" : true,
-                    "items" : {"type" : {"$ref" : "#/definitions/loader"}}
-                },
-                "disassemblers" : {
-                    "description" : "a set of supported disassembling backends",
-                    "type" : "array",
-                    "minItems" : 1,
-                    "uniqueItems" : true,
-                    "items" : {"type" : {"$ref" : "#/definitions/disassembler"}}
-                }
+                "required" : ["version", "loaders", "disassemblers"]
             },
-            "required" : ["versions", "loaders", "disassemblers"]
         },
         "symbol" : {
             "type" : "object",
@@ -417,13 +421,14 @@ Response message must be a `JSON` object with the following schema:
             "description" : "Capabilities of binary container parser",
             "type" : "object",
             "properties" : {
-                "formats" : {
-                    "description" : "Set of supported file formats",
-                    "type" : "stringArray"
+                "name" : { "type" : "string"},
+                "format" : {
+                    "description" : "File format",
+                    "type" : "string"
                 },
-                "architectures" : {
-                    "description" : "Set of supported architectures",
-                    "type" : "stringArray",
+                "architecture" : {
+                    "description" : "Supported architecture",
+                    "type" : "string",
                 },
                 "symbols" : {
                     "description" : "Capability to read symbol information",
@@ -434,13 +439,19 @@ Response message must be a `JSON` object with the following schema:
                         "anyOf" : ["symtab", "debug"],
                     }
                 }
-            }
+            },
+            "required" : ["name", "format", "architecture", "symbols"]
         },
 
         "disassembler" : {
-            "description" : "capabilities of a disassembler",
+            "description" : "capabilities of disassembler",
             "type" : "object",
             "properties" : {
+                "name" : { "type" : "string"},
+                "architecture" : {
+                    "description" : "Disassembler instruction set",
+                    "type" : "string",
+                },
                 "kinds" : {
                     "description" : "set of understandable kinds",
                     "type" : "array",
@@ -464,7 +475,11 @@ Response message must be a `JSON` object with the following schema:
                     "description" : "can provide BIL",
                     "type" : "boolean",
                 },
-            }
+            },
+            "required" : [
+                "name", "architecture", "kinds", 
+                "has-name", "has-ops", "has-target", "has-bil"
+            ]
         }
     }
 }
@@ -476,8 +491,75 @@ Server may use this message as a respond to any request. The `description` field
 
 * `critical` an unrecoverable error has occurred. All further request may contain invalid data or may be ignored. Client should start new session.
 
-* `error` the corresponding request cannot be satisfied. All previous responses to the specified `request` should be discarded. 
+* `error` the corresponding request cannot be satisfied. All following responses to the specified `request` should be discarded. 
 
-* `warning` the corresponding request can not be satisfied to full extent. All previous responses to the 
+* `warning` the corresponding request can not be satisfied to full extent. All other responses to the 
 `request` may be considered valid. 
+
+### `capabilities`
+
+This message should be sent in response to the `init` request, if Server supports the requested protocol version. Otherwise Server must respond with an `error`. Message contains a description of features, that Server can provide to Client. Each set of features is tagged by a protocol version. Example:
+
+```json
+{
+    "id" : 0,
+    "request" : 0,
+    "capabilities" : [
+        {
+            "version" : "1.2.1-alpha",
+            "loaders" : [
+                {
+                    "name" : "bap-elf",
+                    "formats" : ["ELF"],
+                    "architecture" : "386",
+                    "symbols" : ["debug"]
+                },
+                {
+                    "name" : "bap-elf",
+                    "formats" : ["ELF"],
+                    "architecture" : "ARM",
+                    "symbols" : ["debug"]
+                }
+            ],
+
+            "disassemblers" : [
+                {
+                    "name" : "llvm",
+                    "architecture"  : "arm",
+                    "kinds" : [
+                        "Kind()", "Having_side_effects()",
+                        "Affecting_control()", "Branch()",
+                        "ConditionalBranch()", "UnconditionalBranch()",
+                        "IndirectBranch()", "Return()", "Call()",
+                        "Barrier()", "Terminator()", "May_affect_control_flow()",
+                        "May_load()", "May_store()"
+                    ],
+                    "has-name" : true,
+                    "has-ops" : true,
+                    "has-target" : true,
+                    "has-bil" : true,
+                },
+                {
+                    "name" : "llvm",
+                    "architecture"  : "x86",
+                    "kinds" : [
+                        "Kind()", "Having_side_effects()",
+                        "Affecting_control()", "Branch()",
+                        "ConditionalBranch()", "UnconditionalBranch()",
+                        "IndirectBranch()", "Return()", "Call()",
+                        "Barrier()", "Terminator()", "May_affect_control_flow()",
+                        "May_load()", "May_store()"
+                    ],
+                    "has-name" : true,
+                    "has-ops" : true,
+                    "has-target" : false,
+                    "has-bil" : false,
+                }
+            ],
+
+
+        }
+    ]
+}
+```
 
