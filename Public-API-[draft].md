@@ -744,3 +744,5 @@ Example:
     ]
 }
 ```
+
+`ops` items, `target` and `bil` uses [ADT](ADT) format to represent data.
