@@ -1,6 +1,6 @@
 ## Abstract
 
-BAP Public API.
+This documents describes Binary Analysis Platform (BAP) library public API. The current state of the document is draft. Everything can be changed without further notice. 
 
 ## Table Of Contents
 * [Introduction](#introduction)
