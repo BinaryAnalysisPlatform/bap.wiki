@@ -202,7 +202,7 @@ Example:
 }
 ```
 
-### Disassemble
+### `disassemble`
 
 The `disassemble` command is used to start the disassembling of the specified data. The data must be specified before this command by a client side with either `use-file` or `use-string` command.
 
@@ -221,7 +221,7 @@ Example:
 
 ## Responses 
 
-Response message must be a `JSON` with the following schema:
+Response message must be a `JSON` object with the following schema:
 
 ```json
 {
@@ -237,7 +237,7 @@ Response message must be a `JSON` with the following schema:
 
         "request" : {
             "description": "An id of the request to which we're replying",
-            "type" : "interger",
+            "type" : "integer",
         },
 
         "error" : {
@@ -312,7 +312,7 @@ Response message must be a `JSON` with the following schema:
                     "items" : {"type" : {"$ref" : "#/definitions/loader"}}
                 },
                 "disassemblers" : {
-                    "description" : "a set of supported disassemblers backend",
+                    "description" : "a set of supported disassembling backends",
                     "type" : "array",
                     "minItems" : 1,
                     "uniqueItems" : true,
@@ -438,7 +438,7 @@ Response message must be a `JSON` with the following schema:
         },
 
         "disassembler" : {
-            "description" : "capabilities of disassembler",
+            "description" : "capabilities of a disassembler",
             "type" : "object",
             "properties" : {
                 "kinds" : {
@@ -469,3 +469,15 @@ Response message must be a `JSON` with the following schema:
     }
 }
 ```
+
+### `error` 
+
+Server may use this message as a respond to any request. The `description` field shall contain a printable and human readable description of the occurred condition. The `severity` field values have the following meaning:
+
+* `critical` an unrecoverable error has occurred. All further request may contain invalid data or may be ignored. Client should start new session.
+
+* `error` the corresponding request cannot be satisfied. All previous responses to the specified `request` should be discarded. 
+
+* `warning` the corresponding request can not be satisfied to full extent. All previous responses to the 
+`request` may be considered valid. 
+
