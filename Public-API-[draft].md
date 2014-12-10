@@ -1,6 +1,8 @@
 ## Abstract
 
-This documents describes Binary Analysis Platform (BAP) library public API. The current state of the document is draft. Everything can be changed without further notice. 
+This documents describes Binary Analysis Platform (BAP) library public
+API. The current state of the document is draft. Everything can be
+changed without further notice.
 
 ## Table Of Contents
 * [Introduction](#introduction)
@@ -10,8 +12,8 @@ This documents describes Binary Analysis Platform (BAP) library public API. The 
 * [Requests](#requests)
  * [`init`](#init)
  * [`use-file`](#use-file)
- * [`use-string`](#use-string)
- * [`set-position`](#set-position)
+ * [`use-data`](#use-data)
+ * [`set-view`](#set-view)
  * [`disassemble`](#disassemble)
 * [Responses](#responses)
  * [`error`](#error)
@@ -23,19 +25,41 @@ This documents describes Binary Analysis Platform (BAP) library public API. The 
 
 ## Introduction
 
-This is a draft for a public API for BAP Server. The BAP server is an application that can provide BAP as a service to the third party applications, written in any language. We will refer to a BAP server as SERVER, and to third party application as a CLIENT. This document describes only the application protocol, the underlying transport protocol is out of the scope of the document.
+This is a draft for a public API for BAP Server. The BAP server is an
+application that can provide BAP as a service to the third party
+applications, written in any language. We will refer to a BAP server
+as SERVER, and to third party application as a CLIENT. This document
+describes only the application protocol, the underlying transport
+protocol is out of the scope of the document.
 
 ## Conventions
 
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](http://tools.ietf.org/html/rfc2119) .
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+"SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this
+document are to be interpreted as described in
+[RFC 2119](http://tools.ietf.org/html/rfc2119) .
 
 ## Transport Layer
 
-The transport layer should provide a reliable message delivery facilities. Messages must be sent and received in an atomic way. The order of messages must not shuffle. Also, transport layer should provide authentication and ensure the security of the channel, in assumptions that the transported information can be evaluated.
+Transport Layer is used to deliver messages and data. Different
+transport layers may be used to deliver different data. For example,
+while requests and responses may be delivered using http, data maybe
+delivered using ZMQ, network sockets or file system. Data is
+referenced using Uniform Resource Identifiers
+[uri](http://en.wikipedia.org/wiki/Uniform_resource_identifier).
+
+Uri must fully identify the contents of the file, i.e., two objects
+with the same uri must have the same data.
+
 
 ## Session
 
-Session consists of a series of interactions. Each interaction must consist of at one request and at least one response. Request and response are messages. Client must be an initiator of the session. Client must not send responses, and server must not send requests. Server must send messages only in response to the client's requests. Server may send more than one response to one request.
+Session consists of a series of interactions. Each interaction must
+consist of at one request and at least one response. Request and
+response are messages. Client must be an initiator of the
+session. Client must not send responses, and server must not send
+requests. Server must send messages only in response to the client's
+requests. Server may send more than one response to one request.
 
 ## Requests
 
@@ -65,16 +89,16 @@ The request should be a `JSON` object of the following schema:
             "type" : {"$ref" : "#/definitions/use-file"},
         },
 
-        "use-string" : {
-            "title": "Command use-string",
+        "use-data" : {
+            "title": "Command use-data",
             "description": "Target BAP onto specified data represented by a string",
-            "type" : {"$ref" : "#/definitions/use-string"},
+            "type" : {"$ref" : "#/definitions/use-data"},
         },
 
-        "set-position" : {
-            "title": "Command set-position",
+        "set-view" : {
+            "title": "Command set-view",
             "description": "Target BAP onto specified position in the data",
-            "type" : {"$ref" : "#/definitions/set-position"},
+            "type" : {"$ref" : "#/definitions/seek"},
         },
 
         "disassemble" : {
@@ -97,9 +121,9 @@ The request should be a `JSON` object of the following schema:
         "use-file" : {
             "type" : "object",
             "properties": {
-                "path" : {
+                "uri" : {
                     "description" : "file path",
-                    "type" : "string",
+                    "type" : "uri",
                 },
 
                 "loader" : {
@@ -109,29 +133,30 @@ The request should be a `JSON` object of the following schema:
             },
             "required" : ["path"]
         },
-        "use-string" : {
+        "use-data" : {
             "type": "object",
             "properties": {
-                "data" : {
-                    "description" : "actual data",
-                    "type" : "string",
-                },
-
-                "format" : {
-                    "description" : "how to interpret the string",
-                    "type" : "string",
-                    "oneOf" : ["escaped-ascii"]
+                "uri" : {
+                    "description" : "resource locator",
+                    "type" : "uri",
                 },
 
                 "arch" : {
                     "description" : "target architecture",
                     "type" : "string",
+                },
+
+                "address" : {
+                    "description" : "virtual address of the first byte",
+                    "type" : int,
+                    "default" : 0,
                 }
+
             },
-            "required" : ["data", "format", "arch"],
+            "required" : ["uri", "arch"],
         },
 
-        "set-position" : {
+        "view" : {
             "type": "object",
             "properties": {
                 "offset" : {
@@ -162,23 +187,37 @@ The request should be a `JSON` object of the following schema:
 }
 ```
 
-### `init` 
+### `init`
 
-The `init` request is sent to initiate a session. Client must not send any requests before the `init` request.
+The `init` request is sent to initiate a session. Client must not send
+any requests before the `init` request.
 
 Server must respond to this request with `error` or `capabilities` message.
 
 
 ### `use-file`
 
-The `use-file` request is sent to direct the server to use the specified file as a target of analysis. Server must respond to this request with either of this responses:
- * `error` 
+The `use-file` request is sent to direct the server to use the
+specified file as a target of analysis. Server must respond to this
+request with either of this responses:
+ * `error`
  * `image`
 
 
-The server may react with additional responses, like `symbols` or `sections`.
+The server may react with additional responses, like `symbols` or
+`sections`.
 
-Example of the request
+The file must be a properly encoded binary container in one of the
+supported formats, see [capabilities](#capabilities). For loading raw
+binary chunks into bap see [`use-data`](#use-data)
+command. Despite the name `use-file` can point to any resource location.
+
+Client may send several `use-file` or [`use-data`](#use-data) request
+per session. Each time Server receives such request it will change
+current data.
+
+Example of the request:
+
 ```json
 {
     "id" : 12,
@@ -189,12 +228,16 @@ Example of the request
 }
 ```
 
-### `use-string`
+### `use-data`
 
-The `use-string` may be used instead of `use-file` request if the calling side want to provide an arbitrary data for analyzing. The data shouldn't contain any meta data, and it wouldn't be parsed as a binary container.
-Since no meta data exists, a client side must define an instruction set, using `arch` property.
+The `use-data` may be used if the calling side wants to provide an
+arbitrary data for analyzing. The data shouldn't contain any meta
+data, and it wouldn't be parsed as a binary container.  Since no meta
+data exists, a client side must define an instruction set, using
+`arch` property.
 
-The server must respond to this request with the `error` or `empty` responses. 
+The server must respond to this request with the `error` or `empty`
+responses.
 
 Example:
 
@@ -202,23 +245,27 @@ Example:
 {
     "id" : 15,
     "use-string" : {
-        "format"  : "escaped-ascii",
         "arch"    : "arm",
-        "data"    : "\\x10\\x12"
+        "uri"     : "ipc:/tmp/bap/15"
     }
 }
 ```
 
-### `set-position`
+### `set-view`
 
-The `set-position` message is used to target Server at the specific point in the data. It can be also used to limit the extent of data. 
+The `set-view` message is used to narrow the region of analysis. The
+narrowing must be active until any of the following messages is issued
+by Client:
+
+* [`use-data`](#use-data)
+* [`use-file`](#use-file)
 
 Example:
 
 ```json
 {
     "id" : 255,
-    "set-position" : {
+    "set-view" : {
         "offset"  : "0",
         "size"    : "1024"
     }
@@ -227,9 +274,14 @@ Example:
 
 ### `disassemble`
 
-The `disassemble` command is used to start the disassembling of the specified data. The data must be specified before this command by a client side with either `use-file` or `use-string` command.
+The `disassemble` command is used to start the disassembling of the
+specified data. The data must be specified before this command by a
+client side with either [`use-file`](#use-file) or
+[`use-data`](#use-data) commands.
 
-The server must respond with  `insns` or `error` messages. The server may still response with `insns` message even when the error has occurred. In that case `insns` message should be sent before the `error` command.
+The server must respond with `insns` or `error` messages. The server
+may still response with `insns` message even when the error has
+occurred.
 
 Example:
 
@@ -242,7 +294,7 @@ Example:
 }
 ```
 
-## Responses 
+## Responses
 
 Response message must be a `JSON` object with the following schema:
 
@@ -342,6 +394,13 @@ Response message must be a `JSON` object with the following schema:
                         "minItems" : 1,
                         "uniqueItems" : true,
                         "items" : {"type" : {"$ref" : "#/definitions/disassembler"}}
+                    },
+                    "transports" : {
+                        "description" : "Supported set of transport protocols",
+                        "type" : "array",
+                        "minItems" : 1,
+                        "uniqueItems" : true,
+                        "items" : {"type" : {"$ref" : "string"}}
                     }
                 },
                 "required" : ["version", "loaders", "disassemblers"]
@@ -499,7 +558,7 @@ Response message must be a `JSON` object with the following schema:
                 },
             },
             "required" : [
-                "name", "architecture", "kinds", 
+                "name", "architecture", "kinds",
                 "has-name", "has-ops", "has-target", "has-bil"
             ]
         }
@@ -507,20 +566,30 @@ Response message must be a `JSON` object with the following schema:
 }
 ```
 
-### `error` 
+### `error`
 
-Server may use this message as a respond to any request. The `description` field shall contain a printable and human readable description of the occurred condition. The `severity` field values have the following meaning:
+Server may use this message as a respond to any request. The
+`description` field shall contain a printable and human readable
+description of the occurred condition. The `severity` field values
+have the following meaning:
 
-* `critical` an unrecoverable error has occurred. All further request may contain invalid data or may be ignored. Client should start new session.
+* `critical` an unrecoverable error has occurred. All further request
+  may contain invalid data or may be ignored. Client should start new
+  session.
 
-* `error` the corresponding request cannot be satisfied. All following responses to the specified `request` should be discarded. 
+* `error` the corresponding request cannot be satisfied. All following
+  responses to the specified `request` should be discarded.
 
-* `warning` the corresponding request can not be satisfied to full extent. All other responses to the 
-`request` may be considered valid. 
+* `warning` the corresponding request can not be satisfied to full
+extent. All other responses to the `request` may be considered valid.
 
 ### `capabilities`
 
-This message should be sent in response to the `init` request, if Server supports the requested protocol version. Otherwise Server must respond with an `error`. Message contains a description of features, that Server can provide to Client. Each set of features is tagged by a protocol version. Example:
+This message should be sent in response to the `init` request, if
+Server supports the requested protocol version. Otherwise Server must
+respond with an `error`. Message contains a description of features,
+that Server can provide to Client. Each set of features is tagged by a
+protocol version. Example:
 
 ```json
 {
@@ -543,7 +612,6 @@ This message should be sent in response to the `init` request, if Server support
                     "symbols" : ["debug"]
                 }
             ],
-
             "disassemblers" : [
                 {
                     "name" : "llvm",
@@ -577,7 +645,9 @@ This message should be sent in response to the `init` request, if Server support
                     "has-target" : false,
                     "has-bil" : false,
                 }
-            ]
+            ],
+            "transports : ["ipc", "socket", "file"],
+
         }
     ]
 }
@@ -585,7 +655,9 @@ This message should be sent in response to the `init` request, if Server support
 
 ### `image`
 
-This message must be sent in response to `use-file` command, if there're no error conditions of `error` or `critical` severity. It contains the most information about loaded file (aka, image). 
+This message must be sent in response to `use-file` command, if
+there're no error conditions of `error` or `critical` severity. It
+contains the most information about loaded file (aka, image).
 
 ```json
 {
@@ -602,7 +674,10 @@ This message must be sent in response to `use-file` command, if there're no erro
 
 ### `symbols`
 
-This message must be sent in response to `use-file` command, if no error conditions have occurred. Server may still send this message, if error conditions have occurred. This message contains information about symbols found in the binary container. Example
+This message must be sent in response to `use-file` command, if no
+error conditions have occurred. Server may still send this message, if
+error conditions have occurred. This message contains information
+about symbols found in the binary container. Example
 
 ```json
 {
@@ -621,7 +696,10 @@ This message must be sent in response to `use-file` command, if no error conditi
 
 ### `sections`
 
-This message must be sent in response to `use-file` command, if no error conditions have occurred. Server may still send this message, if error conditions have occurred. This message contains information about sections found in the binary container. Example
+This message must be sent in response to [`use-file`](#use-file)
+command, if no error conditions have occurred. Server may still send
+this message, if error conditions have occurred. This message contains
+information about sections found in the binary container. Example
 
 ```json
 {
@@ -641,7 +719,10 @@ This message must be sent in response to `use-file` command, if no error conditi
 
 ### `insns`
 
-This message must be send in response to `disassemble` command if no error conditions have occurred. Server may still send this message, if error condition have occurred. Server must send all instructions disassembled by the `request` in one message.
+This message must be send in response to `disassemble` command if no
+error conditions have occurred. Server may still send this message, if
+error condition have occurred. Server must send all instructions
+disassembled by the `request` in one message.
 
 Example:
 
@@ -662,4 +743,4 @@ Example:
         }
     ]
 }
-``` 
+```
