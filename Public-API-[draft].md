@@ -357,8 +357,8 @@ Response message must be a `JSON` object with the following schema:
             "type" : "object",
             "properties" : {
                 "arch" : {"type" : "string"},
-                "entry_point" : {"type" : "integer"},
-                "addr_size" : {
+                "entry-point" : {"type" : "integer"},
+                "addr-size" : {
                     "type" : "integer",
                     "oneOf" : [32, 64],
                 },
@@ -555,11 +555,25 @@ This message should be sent in response to the `init` request, if Server support
                     "has-target" : false,
                     "has-bil" : false,
                 }
-            ],
-
-
+            ]
         }
     ]
 }
 ```
 
+### `image`
+
+This message must be sent in response to `use-file` command, if there're no error conditions of `error` or `critical` severity. It contains the most information about loaded file (aka, image). 
+
+```json
+{
+    "id" : 128,
+    "request" : 17,
+    "image" : {
+        "arch" : "ARM",
+        "entry-point" : 40000000,
+        "addr-size"  : 32,
+        "endian" : "LittleEndian()"
+    }
+}
+```
