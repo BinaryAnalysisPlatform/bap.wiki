@@ -519,7 +519,7 @@ Response message must be a `JSON` object with the following schema:
 
                 "memory" : {"$ref" : "#/definitions/ids"},
             },
-            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "additionalProperties" : {"$ref" : "#/definitions/resource"},
             "required" : ["memory", "is_function", "is_debug", "section"]
         },
 
@@ -538,7 +538,7 @@ Response message must be a `JSON` object with the following schema:
                 },
                 "memory" : {"type" : "integer", "description" : "memory id"},
             },
-            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "additionalProperties" : {"$ref" : "#/definitions/resource"},
             "required" : ["off", "perm", "memory", "image"]
         },
 
@@ -560,7 +560,7 @@ Response message must be a `JSON` object with the following schema:
                 "sections" : {"$ref" : "#/definitions/ids"},
                 "symbols"  : {"$ref" : "#/definitions/ids"},
             },
-            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "additionalProperties" : {"$ref" : "#/definitions/resource"},
             "required" : ["arch", "entry-point", "addr-size", "endian", "memory"],
         },
 
