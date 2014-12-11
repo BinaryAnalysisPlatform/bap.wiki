@@ -8,19 +8,27 @@ changed without further notice.
 * [Introduction](#introduction)
 * [Conventions](#conventions)
 * [Transport Layer](#transport-layer)
+* [Resources](#resources)
+ * [Uploading](#uploading-resource-data)
+ * [Downloading](#downloading-resource-data)
+ * [Image](#image-resource)
+ * [Section](#section-resource)
+ * [Symbol](#symbol-resource)
+ * [Memory](#memory-resource)
 * [Session](#session)
 * [Requests](#requests)
  * [`init`](#init)
- * [`use-file`](#use-file)
- * [`use-data`](#use-data)
- * [`set-view`](#set-view)
- * [`disassemble`](#disassemble)
+ * [`load-file`](#load-file)
+ * [`load-memory-chunk`](#load-memory-chunk)
+ * [`get-insns`](#get-insns)
+ * [`get-resource`](#get-resource)
 * [Responses](#responses)
  * [`error`](#error)
  * [`capabilities`](#capabilities)
  * [`image`](#image)
- * [`symbols`](#symbols)
- * [`sections`](#sections)
+ * [`images`](#images)
+ * [`symbol`](#symbols)
+ * [`section`](#sections)
  * [`insns`](#insns)
 
 ## Introduction
@@ -78,7 +86,7 @@ data would be read.
 Every object describing particular resource contains a non empty set
 of URL that provides the resource data.
 
-### Image
+### Image resource
 
 Image resource represents a whole executable or library loaded into
 BAP Server environment. It can be loaded by Client with
@@ -86,17 +94,17 @@ BAP Server environment. It can be loaded by Client with
 already loaded before the session start. The array of available
 images, is enumerated in [`images`](#images) response to the
 [`init`](#init) request. Image by itself, contains some meta data and
-also has links to [symbols](#symbol) and [sections](#section)
+also has links to [symbols](#symbol-resource) and [sections](#section-resourse)
 resources, contained in it.
 
-### Section
+### Section resource
 
 Section is a contiguous region of memory belonging to some
 [image](#image) and having some meta data associated with it. Sections
 can be added only by a particular in process of
 [`load-file`](#load-file) command processing.
 
-### Symbol
+### Symbol resource
 
 Symbol is a non empty set of memory regions, that belongs to one
 artifact. The definition of the artifact is due to the particular
@@ -158,7 +166,7 @@ The request should be a `JSON` object of the following schema:
 
         "get-insns" : {
             "description" : "Retrieve instructions from the resource",
-            "type" : {"$ref" : "#/definitions/get-insns}
+            "type" : {"$ref" : "#/definitions/get-insns"}
         },
 
         "get-resource" : {
@@ -491,7 +499,7 @@ Response message must be a `JSON` object with the following schema:
                 "section" : {"type" : "string"},
                 "symbol"  : {"type" : "string"},
             },
-            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "additionalProperties" : {"$ref" : "#/definitions/resource"},
             "dependencies" : {
                 "symbol" : "section"
             },
