@@ -51,6 +51,70 @@ referenced using Uniform Resource Identifiers
 Uri must fully identify the contents of the file, i.e., two objects
 with the same uri must have the same data.
 
+## Resources
+
+BAP Server performs analysis of binary data. The data can be
+represented as files, memory chunks. The latter can also have some
+meta data associated with it. To abstract this BAP Server uses
+resource object.  Each resource denotes some existent block of binary
+data. Each resource is identified by its `id`. Client can add new
+resources to Server environment, using [`load-file`](#load-file) or
+[`load-memory-chunk`](#load-memory-chunk) commands. The resources can
+be queried using [`get-resource`](#get-resource) command.
+
+### Uploading Resource Data
+
+To upload some resource to Server, Client must use
+[`load-file`](#load-file) or [`load-memory-chunk`](#load-memory-chunk)
+commands. This commands contain an URL to the data source. If the
+transport protocol of the URL is message oriented, then the resource
+data would be one message. If it is stream oriented, then all data
+would be obtained until the end of stream condition is met. For
+example, for resource specified by URL `file:///bin/ls`, all the file
+data would be read.
+
+### Downloading Resource Data
+
+Every object describing particular resource contains a non empty set
+of URL that provides the resource data.
+
+### Image
+
+Image resource represents a whole executable or library loaded into
+BAP Server environment. It can be loaded by Client with
+[`load-file`](#load-file) command. Server may have additional images
+already loaded before the session start. The array of available
+images, is enumerated in [`images`](#images) response to the
+[`init`](#init) request. Image by itself, contains some meta data and
+also has links to [symbols](#symbol) and [sections](#section)
+resources, contained in it.
+
+### Section
+
+Section is a contiguous region of memory belonging to some
+[image](#image) and having some meta data associated with it. Sections
+can be added only by a particular in process of
+[`load-file`](#load-file) command processing.
+
+### Symbol
+
+Symbol is a non empty set of memory regions, that belongs to one
+artifact. The definition of the artifact is due to the particular
+container and programming language. But usually it is just a
+function. Symbols has some meta data associated with them, and also,
+can possibly have name.
+
+Symbols are added by a particular loader in the process of
+[`load-file`](#load-file) operation. Symbol is always associated
+with some section, and thus with an image.
+
+
+### Memory
+
+Memory is a contiguous sequence of bytes, at the specified address.
+Memory can be associated with some section or symbol, but in general,
+it can have no associations. An arbitrary piece of code can be loaded
+into BAP Server with [`load-memory-chunk`](#load-memory-chunk) command.
 
 ## Session
 
@@ -78,34 +142,29 @@ The request should be a `JSON` object of the following schema:
         },
 
         "init" : {
-            "title" : "initialize",
-            "description" : "initialize a session",
-            "type" : {"$ref" : "#definitions/init"}
+            "description" : "initialize session",
+            "type" : {"$ref" : "#/definitions/init"}
         },
 
-        "use-file" : {
-            "title": "Command use-file",
-            "description": "Target BAP onto specified path",
-            "type" : {"$ref" : "#/definitions/use-file"},
+        "load-file" : {
+            "description": "Loads specified file into BAP Server",
+            "type" : {"$ref" : "#/definitions/load-file"},
         },
 
-        "use-data" : {
-            "title": "Command use-data",
-            "description": "Target BAP onto specified data represented by a string",
-            "type" : {"$ref" : "#/definitions/use-data"},
+        "load-memory-chunk" : {
+            "description": "Loads a piece of memory into BAP Server",
+            "type" : {"$ref" : "#/definitions/load-memory-chunk"},
         },
 
-        "set-view" : {
-            "title": "Command set-view",
-            "description": "Target BAP onto specified position in the data",
-            "type" : {"$ref" : "#/definitions/seek"},
+        "get-insns" : {
+            "description" : "Retrieve instructions from the resource",
+            "type" : {"$ref" : "#/definitions/get-insns}
         },
 
-        "disassemble" : {
-            "title" : "Disassemble command",
-            "description": "Disassemble the specified region",
-            "type" : {"$ref" : "#/definitions/disassemble"},
-        }
+        "get-resource" : {
+            "description" : "Request particular data from Server",
+            "type" : "string"
+        },
     },
     "required" : ["id"],
     "minProperties" : 1,
@@ -114,30 +173,32 @@ The request should be a `JSON` object of the following schema:
     "definitions" : {
         "init"  : {
             "type" : "object",
-            "propeties" : {
+            "properties" : {
                 "version" : "string"
             }
         },
-        "use-file" : {
+        "load-file" : {
             "type" : "object",
             "properties": {
-                "uri" : {
-                    "description" : "file path",
-                    "type" : "uri",
+                "url" : {
+                    "description" : "url to the file data",
+                    "type" : "string",
+                    "format" : "uri",
                 },
 
                 "loader" : {
-                    "description" : "what backend to use",
+                    "description" : "force to use specified backend",
                     "type" : "string",
                 }
             },
-            "required" : ["path"]
+            "required" : ["url"]
         },
-        "use-data" : {
+
+        "load-memory-chunk" : {
             "type": "object",
             "properties": {
-                "uri" : {
-                    "description" : "resource locator",
+                "url" : {
+                    "description" : "url to them memory chunk",
                     "type" : "uri",
                 },
 
@@ -153,35 +214,29 @@ The request should be a `JSON` object of the following schema:
                 }
 
             },
-            "required" : ["uri", "arch"],
+            "required" : ["url", "arch"],
         },
 
-        "view" : {
+
+        "get-insns" : {
             "type": "object",
             "properties": {
-                "offset" : {
-                    "description" : "offset in octets from the start of the data",
-                    "type" : "integer",
-                    "minimum" : 0,
+                "resource" : {
+                    "description" : "The identifier of the resource",
+                    "type" : "string",
                 },
-
-                "size" : {
-                    "description" : "maximum offset",
-                    "type" : "integer",
-                    "minimum" : 1,
-                }
-            },
-            "required" : ["offset"]
-        },
-
-        "disassemble" : {
-            "type": "object",
-            "properties": {
                 "stop-conditions" : {
                     "description" : "A set of stop conditions",
-                    "type" : "stringArray",
+                    "type" : "array",
+                    "minItems" : 1,
+                    "uniqueItems" : true,
+                    "items" : {
+                        "type" : "string",
+                        "format" : "ADT"
+                    }
                 }
-            }
+            },
+            "required" : ["resource"]
         }
     }
 }
@@ -194,90 +249,68 @@ any requests before the `init` request.
 
 Server must respond to this request with `error` or `capabilities` message.
 
+If Server responded with `error` message the session is not started,
+and Client should either finish its interaction or send another `init`
+message.
 
-### `use-file`
 
-The `use-file` request is sent to direct the server to use the
-specified file as a target of analysis. Server must respond to this
-request with either of this responses:
+### `load-file`
+
+The `load-file` request is sent to direct the server in order to load
+new executable or library. Server must respond to this request with
+either of this responses:
  * `error`
- * `image`
+ * `image` resource
 
-
-The server may react with additional responses, like `symbols` or
-`sections`.
 
 The file must be a properly encoded binary container in one of the
 supported formats, see [capabilities](#capabilities). For loading raw
-binary chunks into bap see [`use-data`](#use-data)
-command. Despite the name `use-file` can point to any resource location.
+binary chunks into bap see [`load-memory-chunk`](#load-memory-chunk)
+command. Despite the name `load-file` can point to any resource location.
 
-Client may send several `use-file` or [`use-data`](#use-data) request
-per session. Each time Server receives such request it will change
-current data.
+Client may send several `load-file` or [`use-data`](#use-data) request
+per session.
 
 Example of the request:
 
 ```json
 {
     "id" : 12,
-    "use-file" : {
-        "path"    : "/bin/ls",
+    "load-file" : {
+        "url"    : "file:///bin/ls",
         "loader"  : "bap-elf",
     }
 }
 ```
 
-### `use-data`
+### `load-memory-chunk`
 
-The `use-data` may be used if the calling side wants to provide an
-arbitrary data for analyzing. The data shouldn't contain any meta
-data, and it wouldn't be parsed as a binary container.  Since no meta
-data exists, a client side must define an instruction set, using
-`arch` property.
+The `load-memory-chunk` may be used if the calling side wants to
+provide an arbitrary data for analyzing. The data shouldn't contain
+any meta information, and it wouldn't be parsed as a binary container.
+Since no meta data exists, a client side must define an instruction
+set, using `arch` property.
 
-The server must respond to this request with the `error` or `empty`
-responses.
+The server must respond to this request with the `error` or `memory`
+resource responses.
 
 Example:
 
 ```json
 {
-    "id" : 15,
-    "use-data" : {
+    "id" : "15",
+    "load-memory-chunk" : {
         "arch"    : "arm",
-        "uri"     : "ipc:/tmp/bap/15"
+        "url"     : "zmq+ipc:/tmp/bap/15"
     }
 }
 ```
 
-### `set-view`
 
-The `set-view` message is used to narrow the region of analysis. The
-narrowing must be active until any of the following messages is issued
-by Client:
+### `get-insns`
 
-* [`use-data`](#use-data)
-* [`use-file`](#use-file)
-
-Example:
-
-```json
-{
-    "id" : 255,
-    "set-view" : {
-        "offset"  : "0",
-        "size"    : "1024"
-    }
-}
-```
-
-### `disassemble`
-
-The `disassemble` command is used to start the disassembling of the
-specified data. The data must be specified before this command by a
-client side with either [`use-file`](#use-file) or
-[`use-data`](#use-data) commands.
+The `get-insn` command is used to retrieve instructions from the
+specified binary data.
 
 The server must respond with `insns` or `error` messages. The server
 may still response with `insns` message even when the error has
@@ -288,11 +321,24 @@ Example:
 ```json
 {
     "id" : 17,
-    "disassemble" : {
+    "get-insns" : {
+        "resource" : "24",
         "stop-conditions" : ["isCall()"]
     }
 }
 ```
+
+### `get-resource`
+
+This message allows Client to request information about arbitrary
+resource. Depending on the resource identified, Server must respond with
+either of the following messages:
+
+* `error`
+* `image`
+* `memory`
+* `section`
+* `symbol`
 
 ## Responses
 
@@ -305,14 +351,10 @@ Response message must be a `JSON` object with the following schema:
     "description": "A reply from Server to Client",
     "type": "object",
     "properties": {
-        "id" : {
-            "description" : "identifier unique for the server side",
-            "type" : "integer",
-        },
 
-        "request" : {
-            "description": "An id of the request to which we're replying",
-            "type" : "interger",
+        "id" : {
+            "description" : "An id of the request to which we're replying",
+            "type" : "string",
         },
 
         "error" : {
@@ -321,7 +363,7 @@ Response message must be a `JSON` object with the following schema:
         },
 
         "capabilities" : {
-            "description" : "a set of capabilities support by Server",
+            "description" : "a set of capabilities supported by Server",
             "type" : {"$ref" : "#/definitions/capabilities"}
         },
 
@@ -330,35 +372,39 @@ Response message must be a `JSON` object with the following schema:
             "type" : {"$ref" : "#/definitions/image"}
         },
 
+        "images" : {
+            "description" : "the array of preloaded images",
+            "uniqueItems" : true,
+            "type" : {"$ref" : "#/definitions/ids"}
+        },
+
         "symbols" : {
             "description" : "the array of symbols",
-            "type" : "array",
-            "minItems" : 1,
-            "uniqueItems" : true,
-            "items" : {"type" : {"$ref" : "#/definitions/symbol"}}
+            "type" : {"$ref" : "#/definitions/ids"},
         },
+
+        "symbol" : {"type" : {"$ref" : "#/definitions/symbol"}},
 
         "sections" : {
             "description" : "the array of sections",
-            "type" : "array",
-            "minItems" : 1,
-            "uniqueItems" : true,
-            "items" : {"type" : {"$ref" : "#/definitions/section"}}
+            "type" : {"$ref" : "#/definitions/ids"}
         },
 
+        "section" : {"type" : {"$ref" : "#/definitions/section"}},
 
         "insns" : {
             "description" : "the array of insns",
             "type" : "array",
             "minItems" : 1,
-            "items" : {"type" : {"$ref" : "#/definitions/insn"}}
+            "items" : {"$ref" : "#/definitions/insn"}
         },
     },
-    "required" : ["id", "request"],
-    "minProperties" : 2,
-    "maxProperties" : 3,
+    "required" : ["id"],
+    "minProperties" : 1,
+    "maxProperties" : 2,
 
     "definitions" : {
+
         "error" : {
             "type" : "object",
             "properties" : {
@@ -400,29 +446,81 @@ Response message must be a `JSON` object with the following schema:
                         "type" : "array",
                         "minItems" : 1,
                         "uniqueItems" : true,
-                        "items" : {"type" : {"$ref" : "string"}}
+                        "items" : {"type" : "string"}
                     }
                 },
                 "required" : ["version", "loaders", "disassemblers"]
             },
         },
+
+        "resource" : {
+            "type" : "object",
+            "description" : "server resource",
+            "properties" : {
+                "id" : {
+                    "description" : "unique resource identifier",
+                    "type" : "string"
+                },
+                "links" : {
+                    "description" : "a set of URL where the resource is available",
+                    "type" : "array",
+                    "minItems" : 1,
+                    "uniqueItems" : true,
+                    "items" : {"type" : "string", "format" : "uri"}
+                }
+            },
+            "required" : ["id", "links"]
+        },
+
+        "ids" : {
+            "title" : "identifiers",
+            "description" : "a list of resource identifiers",
+            "type"  : "array",
+            "items" : {
+                "description" : "id of the resource",
+                "type" : "string"
+            },
+            "uniqueItems" : true,
+        },
+
+        "memory" : {
+            "type" : "object",
+            "properties" : {
+                "addr" : {"type" : "integer"},
+                "size" : {"type" : "integer"},
+                "section" : {"type" : "string"},
+                "symbol"  : {"type" : "string"},
+            },
+            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "dependencies" : {
+                "symbol" : "section"
+            },
+            "required" : ["addr", "size"],
+        },
+
         "symbol" : {
             "type" : "object",
             "properties" : {
-                "name" : {"type" : "string"},
-                "addr" : {"type" : "integer"},
-                "size" : {"type" : "integer"},
+                "name" : { "type" : "string" },
                 "is_function" : {"type" : "boolean"},
+                "is_debug" : {"type" : "boolean"},
+                "section" : {
+                    "description" : "id of a section to which the symbol belongs",
+                    "type" : "string"
+                },
+
+                "memory" : {"$ref" : "#/definitions/ids"},
             },
-            "required" : ["addr"]
+            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "required" : ["memory", "is_function", "is_debug", "section"]
         },
+
         "section" : {
             "type" : "object",
             "properties" : {
                 "name" : {"type" : "string"},
-                "addr" : {"type" : "integer"},
-                "size" : {"type" : "integer"},
-                "off"  : {"type" : "integer"},
+                "image": {"type" : "integer", "description" : "image id"},
+                "off"  : {"type" : "integer", "description" : "offset in the image"},
                 "perm" : {
                     "type" : "array",
                     "minItems" : 1,
@@ -430,13 +528,16 @@ Response message must be a `JSON` object with the following schema:
                     "uniqueItems" : true,
                     "items" : {"type" : "string", "oneOf" : ["r", "w", "x"]}
                 },
+                "memory" : {"type" : "integer", "description" : "memory id"},
             },
-            "required" : ["addr", "off", "perm", "size"]
+            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "required" : ["off", "perm", "memory", "image"]
         },
 
         "image" : {
             "type" : "object",
             "properties" : {
+                "file" : {"type" : "string", "description" : "associated file name"},
                 "arch" : {"type" : "string"},
                 "entry-point" : {"type" : "integer"},
                 "addr-size" : {
@@ -445,10 +546,16 @@ Response message must be a `JSON` object with the following schema:
                 },
                 "endian" : {
                     "type" : "string",
-                    "oneOf" : ["LittleEndian()", "BigEndian()"]
-                }
-            }
+                    "oneOf" : ["LittleEndian()", "BigEndian()"],
+                    "format" : "ADT",
+                },
+                "sections" : {"$ref" : "#/definitions/ids"},
+                "symbols"  : {"$ref" : "#/definitions/ids"},
+            },
+            "additionalProperties" : {"$ref" : "#/definitions/resource},
+            "required" : ["arch", "entry-point", "addr-size", "endian", "memory"],
         },
+
         "insn" : {
             "type" : "object",
             "properties" : {
@@ -457,45 +564,50 @@ Response message must be a `JSON` object with the following schema:
                     "description" : "Name accroding to the disassembler backend in use",
                     "type" : "string",
                 },
-                "size" : {
-                    "description" : "Instruction size in bytes",
-                    "type" : "integer"
-                },
-                "addr" : {
-                    "description" : "Address of the first byte of the instruction",
-                    "type" : "integer"
-                },
+
                 "asm" : {
                     "description" : "Instruction representation in a target assembler",
                     "type" : "string"
                 },
-                "ops" : {
-                    "descrption" : "An array of operators, according to the disassembler",
+
+                "operands" : {
+                    "description" : "An array of operators, according to the disassembler",
                     "type" : "array",
                     "minItems" : 0,
-                    "items" : {"type" : "string"}
+                    "items" : {"type" : "string", "format" : "ADT"}
                 },
+
                 "kinds" : {
-                    "descrption" : "A set of kinds appropriate for the instruction",
+                    "description" : "A set of kinds appropriate for the instruction",
                     "type" : "array",
                     "minItems" : 0,
                     "uniqueItems" : true,
-                    "items" : {"type" : "string"}
+                    "items" : {"type" : "string", "format" : "ADT"}
                 },
+
                 "target" : {
                     "title" : "Target Instruction",
                     "description" : "Target specific machine instruction",
-                    "type" : "string"
+                    "type" : "string",
+                    "format" : "ADT",
                 },
+
                 "bil" : {
                     "description" : "BIL Instructions",
                     "type" : "array",
                     "minItems" : 0,
-                    "items" : {"type" : "string"}
+                    "items" : {"type" : "string", "format" : "ADT"}
+                },
+                "memory" : {
+                    "description" : "Memory region occupied by an insn",
+                    "type" : {"$ref" : "#/definitions/id"}
                 }
             },
 
-            "required" : ["size", "addr", "asm"]
+            "required" : ["memory", "asm"],
+            "dependencies" : {
+                "bil" : "target",
+            }
         },
 
         "loader" : {
@@ -655,65 +767,68 @@ protocol version. Example:
 
 ### `image`
 
-This message must be sent in response to `use-file` command, if
-there're no error conditions of `error` or `critical` severity. It
-contains the most information about loaded file (aka, image).
+This message must be sent in response to [`load-file`](#load-file)
+command, if there're no error conditions of `error` or `critical`
+severity. It contains the most information about loaded file (aka,
+image).
 
 ```json
 {
     "id" : 128,
     "request" : 17,
     "image" : {
+        "id" : "12123",
+        "links" : ["file:///bin/ls"],
         "arch" : "ARM",
         "entry-point" : 40000000,
         "addr-size"  : 32,
-        "endian" : "LittleEndian()"
+        "endian" : "LittleEndian()",
+        "sections" : ["12", "17"],
+        "symbols" : ["114", "21"]
     }
 }
 ```
 
-### `symbols`
+### `symbol`
 
-This message must be sent in response to `use-file` command, if no
-error conditions have occurred. Server may still send this message, if
-error conditions have occurred. This message contains information
-about symbols found in the binary container. Example
+An example of the symbol resource.
 
 ```json
 {
     "id"     : 3423,
     "request" : 12,
-    "symbols" : [
-        {
-            "name" : "get_args",
-            "addr" : 2147745792,
-            "size" : 256,
-            "is_function" : "true",
-        }
-    ]
+    "symbol" : {
+        "id"   : "124",
+        "links"  : [
+            "mmap:///tmp/bap/2145/image_AF16DE?off=16343420&size16",
+            "zmq+ipc:///tmp/bap/syms?id=124"
+        ]
+        "name" : "get_args",
+        "memory" : ["17", "184"],
+        "section" : "189",
+        "is_function" : "true",
+        "is_debug" : "true"
+    }
 }
 ```
 
-### `sections`
+### `section`
 
-This message must be sent in response to [`use-file`](#use-file)
-command, if no error conditions have occurred. Server may still send
-this message, if error conditions have occurred. This message contains
-information about sections found in the binary container. Example
 
+Example of the `section` resource
 ```json
 {
     "id" : 34324,
     "request" : 12,
-    "sections" : [
-        {
-            "name" : "data",
-            "perm" : ["r"],
-            "addr" : 2147483648,
-            "size" : 16384,
-            "off"  : 64,
-        }
-    ]
+    "section" : {
+        "id"   : "122344",
+        "links": [file:///tmp/bap/sec_12A34DF3],
+        "image": "12",
+        "name" : "data",
+        "perm" : ["r"],
+        "off"  : 64,
+        "memory" : "1253543",
+    }
 }
 ```
 
@@ -733,8 +848,6 @@ Example:
     "insns" : [
         {
             "name"  : "MOVi",
-            "size"  : 4,
-            "addr"  : 262144,
             "asm"   : "mov r0, #5",
             "ops"   : [ "Reg(\"R0\")", "Imm(5)", "Imm(14)", "Reg(\"Nil\")", "Reg(\"Nil\")"],
             "kinds" : ["Call()"],
