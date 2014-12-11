@@ -810,7 +810,7 @@ An example of the symbol resource.
         "links"  : [
             "mmap:///tmp/bap/2145/image_AF16DE?off=16343420&size16",
             "zmq+ipc:///tmp/bap/syms?id=124"
-        ]
+        ],
         "name" : "get_args",
         "memory" : ["17", "184"],
         "section" : "189",
@@ -830,7 +830,7 @@ Example of the `section` resource
     "request" : 12,
     "section" : {
         "id"   : "122344",
-        "links": [file:///tmp/bap/sec_12A34DF3],
+        "links": ["file:///tmp/bap/sec_12A34DF3"],
         "image": "12",
         "name" : "data",
         "perm" : ["r"],
