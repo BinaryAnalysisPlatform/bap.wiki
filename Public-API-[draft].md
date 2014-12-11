@@ -585,7 +585,7 @@ extent. All other responses to the `request` may be considered valid.
 
 ### `capabilities`
 
-This message should be sent in response to the `init` request, if
+This message must be sent in response to the `init` request, if
 Server supports the requested protocol version. Otherwise Server must
 respond with an `error`. Message contains a description of features,
 that Server can provide to Client. Each set of features is tagged by a
