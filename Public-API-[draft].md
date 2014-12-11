@@ -646,7 +646,7 @@ protocol version. Example:
                     "has-bil" : false,
                 }
             ],
-            "transports : ["ipc", "socket", "file"],
+            "transports" : ["ipc", "socket", "file"],
 
         }
     ]
