@@ -116,6 +116,12 @@ Symbols are added by a particular loader in the process of
 [`load-file`](#load-file) operation. Symbol is always associated
 with some section, and thus with an image.
 
+Depending on platform or compiler, symbols can occupy a non-contiguous
+region of memory. In that case symbol resource will not served by
+itself, but should be retrieved by iterating over its memory regions.
+In other words, symbol will have `links` field if and only if it
+has one memory region.
+
 
 ### Memory
 
@@ -219,8 +225,13 @@ The request should be a `JSON` object of the following schema:
                     "description" : "virtual address of the first byte",
                     "type" : "int",
                     "default" : 0,
-                }
-
+                },
+                "endian" : {
+                    "description" : "order of bytes in a memory word",
+                    "type" : "string",
+                    "format" : "ADT",
+                    "oneOf"  : ["LittleEndian()", "BigEndian()"]
+                },
             },
             "required" : ["url", "arch"],
         },
@@ -477,7 +488,7 @@ Response message must be a `JSON` object with the following schema:
                     "items" : {"type" : "string", "format" : "uri"}
                 }
             },
-            "required" : ["id", "links"]
+            "required" : ["id"]
         },
 
         "ids" : {
@@ -519,7 +530,6 @@ Response message must be a `JSON` object with the following schema:
 
                 "memory" : {"$ref" : "#/definitions/ids"},
             },
-            "additionalProperties" : {"$ref" : "#/definitions/resource"},
             "required" : ["memory", "is_function", "is_debug", "section"]
         },
 
@@ -539,7 +549,7 @@ Response message must be a `JSON` object with the following schema:
                 "memory" : {"type" : "integer", "description" : "memory id"},
             },
             "additionalProperties" : {"$ref" : "#/definitions/resource"},
-            "required" : ["off", "perm", "memory", "image"]
+            "required" : ["off", "perm", "memory", "image", "links"]
         },
 
         "image" : {
@@ -561,7 +571,7 @@ Response message must be a `JSON` object with the following schema:
                 "symbols"  : {"$ref" : "#/definitions/ids"},
             },
             "additionalProperties" : {"$ref" : "#/definitions/resource"},
-            "required" : ["arch", "entry-point", "addr-size", "endian", "memory"],
+            "required" : ["arch", "entry-point", "addr-size", "endian", "memory", "links"],
         },
 
         "insn" : {
@@ -612,7 +622,7 @@ Response message must be a `JSON` object with the following schema:
                 }
             },
 
-            "required" : ["memory", "asm"],
+            "required" : ["name", "operands", "memory", "asm"],
             "dependencies" : {
                 "bil" : "target",
             }
@@ -859,7 +869,7 @@ Example:
             "asm"   : "mov r0, #5",
             "ops"   : [ "Reg(\"R0\")", "Imm(5)", "Imm(14)", "Reg(\"Nil\")", "Reg(\"Nil\")"],
             "kinds" : ["Call()"],
-            "target": "MOVi(Reg(R0()), Imm(5), Imm(14), Reg(Nil()), Reg(Nil()))",
+            "target": "MOVi(Reg(R0()), Imm(Int(5,32)), Imm(Int(14,32)), Reg(Nil()), Reg(Nil()))",
             "bil"   : ["Move(Var('R0', Imm(32)), Int(5))"]
         }
     ]
