@@ -11,15 +11,7 @@ The easiest way to install the OCaml dependencies of `bap` is to use
 the `opam` package manager:
 
 ```bash
-$ opam install $(cat opam.deps)
-```
-
-If you are using a development version, e.g., you have just cloned this from
-github, then you will also need the `oasis` package in order to create a build
-environment.
-
-```bash
-$ opam install oasis
+$ opam install --deps-only bap
 ```
 
 We also recommend you install `utop` for running BAP.
