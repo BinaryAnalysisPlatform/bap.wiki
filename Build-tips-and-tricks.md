@@ -60,7 +60,7 @@ With the updated build system it is now possible to compile bap only with runnin
 * Use `./configure` explicitly
 * Put all the needed stuff into your profile file, and forget about configuration:
 ```sh
-export BAPCONFIGUREFLAGS="--prefix=`opam config var prefix` --enable-tests --enable-serialization"
+export BAPCONFIGUREFLAGS="--prefix=`opam config var prefix` --enable-tests"
 ```
 * Use emacs `setenv` command to set `BAPCONFIGUREFLAGS` variable to anything you want
 * Invoke make with appropriate variables set, e.g., `BAPCONFIGUREFLAGS --enable-tests make && make test`
