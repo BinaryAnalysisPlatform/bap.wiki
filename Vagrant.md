@@ -1,4 +1,4 @@
-Below is a `Vagrant` file that will provision an Ubuntu Trusty box
+Below is a `Vagrantfile` that will provision an Ubuntu Trusty box
 with BAP installation. It doesn't install any other tools, like merlin
 and tuareg.
 
