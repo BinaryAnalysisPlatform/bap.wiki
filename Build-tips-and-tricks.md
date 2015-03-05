@@ -1,9 +1,78 @@
 # Introduction
 
-This page is intended for BAP hackers, i.e., those who develop BAP library. 
-If you want just to use BAP, and have problems with installation, then you 
-should read a `README` file. If you still have problems, then use issue tracker 
+This page is intended for BAP hackers, i.e., those who develop BAP library.
+If you want just to use BAP, and have problems with installation, then you
+should read a `README` file. If you still have problems, then use issue tracker
 to request the help.
+
+# Installing on a fresh Ubuntu
+
+Assuming Ubuntu, this is a way to install BAP via opam including all
+dependencies:
+
+```
+sudo add-apt-repository --yes ppa:avsm/ppa
+sudo apt-get update
+sudo apt-get --yes install opam
+opam init --yes
+eval `opam config env`
+sudo apt-get install --yes `opam install -eubuntu bap`
+opam install --yes bap
+```
+
+# Using proper OPAM
+
+All instructions below assume `opam 1.2` that can be installed on
+Ubuntu with:
+
+```shell
+sudo add-apt-repository --yes ppa:avsm/ppa
+sudo apt-get update
+sudo apt-get --yes install opam
+```
+
+Macports install `opam 1.2` by default, the only difference is that
+there is no `aspcud` for macports at the time of writting. So problems
+with constraint solver can be expected.
+
+
+# Staying in sync with master
+
+You can `pin` bap package to the github version, essentially adding a
+small repository to OPAM:
+
+```shell
+opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
+```
+
+You can pin to a specific version or tag, like `feature_branch` with
+
+```shell
+opam pin add bap git://github.com/BinaryAnalysisPlatform/bap#feature_branch
+```
+
+The commands above will automatically remove existing BAP if any and reinstall it with the pinned version (even if pinned version has lesser version number).
+
+To keep staying in touch with the latest development, issue
+
+```shell
+opam upgrade bap
+```
+
+In order to remove pin and return to a released BAP, issue
+
+```shell
+opam pin remove bap
+```
+
+
+# Installing system dependencies
+
+On ubuntu and (maybe) other debian derivatives:
+
+```bash
+$ sudo apt-get install `opam install -eubuntu bap`
+```
 
 # Installing OCaml dependencies
 
@@ -12,12 +81,6 @@ the `opam` package manager:
 
 ```bash
 $ opam install --deps-only bap
-```
-
-We also recommend you install `utop` for running BAP.
-
-```bash
-$ opam install utop
 ```
 
 # Compiling and installing `bap`
@@ -66,3 +129,4 @@ export BAPCONFIGUREFLAGS="--prefix=`opam config var prefix` --enable-tests"
 * Invoke make with appropriate variables set, e.g., `BAPCONFIGUREFLAGS --enable-tests make && make test`
 
 You can also hijack any other flags, like `BAPBUILDFLAGS`, see `Makefile` for a complete set of available environment variables and commands.
+* Any variable in `setup.data` can be overriden by environment.
