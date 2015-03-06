@@ -82,7 +82,7 @@ this directly into your `.emacs`, but I prefer to keep it clean).
 
 ## Configuring Merlin
 
-Merlin should work out of box, but it knows vanilla OCaml by
+Merlin should work out of box, but it only knows vanilla OCaml by
 default. So, we need to teach him to use BAP and Core_kernel. Merlin
 is pretty clever, so it won't take to much time, you just need to
 create `.merlin` file, and describe what libraries are you using and
