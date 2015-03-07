@@ -14,7 +14,7 @@ dependencies:
 sudo add-apt-repository --yes ppa:avsm/ppa
 sudo apt-get update
 sudo apt-get --yes install opam
-opam init --yes
+opam init --yes --comp=4.02.1
 eval `opam config env`
 sudo apt-get install --yes `opam install -eubuntu bap`
 opam install --yes bap
