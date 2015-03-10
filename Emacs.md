@@ -85,8 +85,8 @@ this directly into your `.emacs`, but I prefer to keep it clean).
 Merlin should work out of box, but it only knows vanilla OCaml by
 default. So, we need to teach him to use BAP and Core_kernel. Merlin
 is pretty clever, so it won't take to much time, you just need to
-create `.merlin` file, and describe what libraries are you using and
-how did you structure your project. Something like this should work:
+create `.merlin` file in the project root, and describe what libraries are you using and
+how you structured your project. Something like this should work:
 
 ```
 PKG core_kernel
