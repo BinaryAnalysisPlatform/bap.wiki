@@ -20,6 +20,18 @@ sudo apt-get install --yes `opam install -eubuntu bap`
 opam install --yes bap
 ```
 
+# Installing on a fresh OS X Yosemite system
+First, get a working [MacPorts](https://www.macports.org) up and working.
+
+Then run:
+```
+sudo port install opam gmp llvm-3.4 graphviz
+opam init --yes --comp=4.02.1
+eval `opam config env`
+opam install --yes bap.master
+```
+Note that graphviz and llvm-3.4 are optional, but recommended. Also note that we support only a few versions of LLVM, as their API keeps changing.  Stick to the recommended LLVM until you become comfortable with the environment. If you want an updated LLVM, we are always happy to see a pull request that adds new versions. 
+
 # Using proper OPAM
 
 All instructions below assume `opam 1.2` that can be installed on
