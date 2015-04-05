@@ -5,29 +5,37 @@ If you want just to use BAP, and have problems with installation, then you
 should read a `README` file. If you still have problems, then use issue tracker
 to request the help.
 
+TL;DR: To install the latest dev version, do:
+```shell
+opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
+opam install bap.master
+```
+
 # Installing on a fresh Ubuntu
 
 Assuming Ubuntu, this is a way to install BAP via opam including all
 dependencies:
 
-```
+```shell
 sudo add-apt-repository --yes ppa:avsm/ppa
 sudo apt-get update
 sudo apt-get --yes install opam
 opam init --yes --comp=4.02.1
 eval `opam config env`
-sudo apt-get install --yes `opam install -eubuntu bap`
-opam install --yes bap
+opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
+sudo apt-get install --yes `opam install -eubuntu bap.master`
+opam install --yes bap.master
 ```
 
 # Installing on a fresh OS X Yosemite system
 First, get a working [MacPorts](https://www.macports.org) up and working.
 
 Then run:
-```
+```shell
 sudo port install opam gmp llvm-3.4 graphviz
 opam init --yes --comp=4.02.1
 eval `opam config env`
+opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
 opam install --yes bap.master
 ```
 Note that graphviz and llvm-3.4 are optional, but recommended. Also note that we support only a few versions of LLVM, as their API keeps changing.  Stick to the recommended LLVM until you become comfortable with the environment. If you want an updated LLVM, we are always happy to see a pull request that adds new versions. 
