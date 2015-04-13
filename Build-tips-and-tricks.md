@@ -76,6 +76,7 @@ The commands above will automatically remove existing BAP if any and reinstall i
 To keep staying in touch with the latest development, issue
 
 ```shell
+opam update bap
 opam upgrade bap
 ```
 
