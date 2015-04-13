@@ -62,6 +62,7 @@ this directly into your `.emacs`, but I prefer to keep it clean).
 ;; uncomment the following for fancy greek letters
 ; (setq tuareg-font-lock-symbols t)
 (setq merlin-use-auto-complete-mode 'easy)
+(setq merlin-locate-preference 'mli)
 
 (add-hook 'tuareg-mode-hook
           (lambda () 
