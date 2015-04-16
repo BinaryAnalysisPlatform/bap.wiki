@@ -7,6 +7,7 @@ to request the help.
 
 TL;DR: To install the latest dev version, do:
 ```shell
+eval `opam config env`
 opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
 opam install bap.master
 ```
