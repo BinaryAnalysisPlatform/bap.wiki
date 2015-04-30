@@ -36,7 +36,7 @@ Then run:
 sudo port install opam gmp llvm-3.4 graphviz
 opam init --yes --comp=4.02.1
 eval `opam config env`
-opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
+opam pin add bap git://github.com/BinaryAnalysisPlatform/bap -n
 opam install --yes bap.master
 ```
 Note that graphviz and llvm-3.4 are optional, but recommended. Also note that we support only a few versions of LLVM, as their API keeps changing.  Stick to the recommended LLVM until you become comfortable with the environment. If you want an updated LLVM, we are always happy to see a pull request that adds new versions. 
