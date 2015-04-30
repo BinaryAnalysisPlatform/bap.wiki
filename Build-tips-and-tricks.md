@@ -24,8 +24,8 @@ sudo apt-get --yes install opam
 opam init --yes --comp=4.02.1
 eval `opam config env`
 opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
-sudo apt-get install --yes `opam install -eubuntu bap.master`
-opam install --yes bap.master
+sudo apt-get install --yes `opam install -eubuntu bap`
+opam install --yes bap
 ```
 
 # Installing on a fresh OS X Yosemite system
