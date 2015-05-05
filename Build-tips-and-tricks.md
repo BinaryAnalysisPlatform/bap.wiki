@@ -80,14 +80,6 @@ If you don't want to upgrade all your opam stack, then you can upgrade just bap,
 opam upgrade bap
 ```
 
-# Installing system dependencies
-
-On ubuntu and (maybe) other debian derivatives:
-
-```bash
-$ sudo apt-get install `opam install -eubuntu bap`
-```
-
 # Compiling BAP from source tree
 
 This is only needed if you're going to change BAP sources, it is not needed or recommended 
