@@ -55,7 +55,6 @@ this directly into your `.emacs`, but I prefer to keep it clean).
 (add-to-list 'load-path (opam-path "tuareg"))
 
 (load "tuareg-site-file")
-(require 'tuareg)
 (require 'ocp-indent)
 (require 'merlin)
 
@@ -69,6 +68,8 @@ this directly into your `.emacs`, but I prefer to keep it clean).
             (merlin-mode)
             (local-set-key (kbd "C-c c") 'recompile)
             (local-set-key (kbd "C-c C-c") 'recompile)
+            ; workaround for https://github.com/ocaml/tuareg/issues/45
+            (tuareg-make-indentation-regexps)
             (auto-fill-mode)))
 
 (defun opam-env ()
