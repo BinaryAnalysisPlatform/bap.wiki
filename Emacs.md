@@ -36,7 +36,7 @@ at the start of your `.emacs`:
 ```
 
 After this issue `M-x package-list-packages` and find out
-`auto-complete` package with the latest version, and install it.
+`company` package with the latest version, and install it.
 
 ## Main configuration file
 
@@ -46,31 +46,53 @@ put it into your emacs search path, and load in `.emacs` with
 this directly into your `.emacs`, but I prefer to keep it clean).
 
 ```lisp
-(defun opam-path (path) 
-  (let ((opam-share-dir 
-         (shell-command-to-string "echo -n `opam config var share`")))
+(defun opam-path (path)
+  (let ((opam-share-dir
+         (shell-command-to-string
+          "echo -n `opam config var share`")))
     (concat opam-share-dir "/" path)))
 
 (add-to-list 'load-path (opam-path "emacs/site-lisp"))
 (add-to-list 'load-path (opam-path "tuareg"))
 
+
 (load "tuareg-site-file")
+
 (require 'ocp-indent)
 (require 'merlin)
+(require 'company)
+(add-to-list 'company-backends 'merlin-company-backend)
+(add-hook 'merlin-mode-hook 'company-mode)
 
-;; uncomment the following for fancy greek letters
-; (setq tuareg-font-lock-symbols t)
-(setq merlin-use-auto-complete-mode 'easy)
+(define-key merlin-mode-map (kbd "C-c TAB") 'company-complete)
+(define-key merlin-mode-map (kbd "C-c C-d") 'merlin-document)
+(define-key merlin-mode-map (kbd "C-c d") 'merlin-destruct)
+
+
+(setq merlin-completion-with-doc t)
+(setq merlin-use-auto-complete-mode nil)
+(setq tuareg-font-lock-symbols t)
+(setq merlin-command 'opam)
 (setq merlin-locate-preference 'mli)
 
+(defun change-symbol (x y)
+  (setcdr (assq x tuareg-font-lock-symbols-alist) y))
+
+(defun ocp-indent-buffer ()
+  (interactive)
+  (save-excursion
+    (mark-whole-buffer)
+    (ocp-indent-region (region-beginning)
+                       (region-end))))
+
 (add-hook 'tuareg-mode-hook
-          (lambda () 
+          (lambda ()
             (merlin-mode)
             (local-set-key (kbd "C-c c") 'recompile)
             (local-set-key (kbd "C-c C-c") 'recompile)
-            ; workaround for https://github.com/ocaml/tuareg/issues/45
+            (auto-fill-mode)
             (tuareg-make-indentation-regexps)
-            (auto-fill-mode)))
+            (add-hook 'before-save-hook 'ocp-indent-buffer nil t)))
 
 (defun opam-env ()
   (interactive nil)
@@ -98,6 +120,17 @@ PKG ocamlgraph
 B _build
 FLG -short-paths
 FLG -w -4-33-40-41-42-43-34-44
+```
+
+Note that Merlin is already configured for `bap-plugins` and `bap` repositories.
+If your're working in this repositories and you want to add some options to your 
+subproject, like adding new package or flag, then create a `.merlin` file in your
+folder and add `REC` line into it, this will automatically include parent `.merlin`,
+e.g.,
+
+```
+REC
+PKG cmdliner
 ```
 
 Sometimes Merlin gets very confused, especially when after you've made 
