@@ -51,8 +51,7 @@ opam pin remove bap
 
 # Using proper OPAM
 
-Although we support older versions of opam, most of the instructions on this page silently assume `opam 1.2`.
-It that can be installed on Ubuntu with:
+The newest version of BAP, that depends on PPX extensions, requires a newest version of `opam`, that can be installed on Ubuntu with:
 
 ```shell
 sudo add-apt-repository --yes ppa:avsm/ppa
@@ -60,7 +59,7 @@ sudo apt-get update
 sudo apt-get --yes install opam
 ```
 
-Macports install `opam 1.2` by default.
+Macports install `opam 1.2.2` by default.
 
 What concerning opam 1.1, it still should work, but command line syntax is a little bit different. 
 
