@@ -36,12 +36,12 @@ please do pinning only after you've properly installed bap.
 And here is the command:
 
 ```shell
-opam pin add bap git://github.com/BinaryAnalysisPlatform/bap
+opam pin add bap --dev-repo
 ```
 
 The source URL can be anything, including local path, other repository. You can 
 also specify particular branch with, e.g., to pin to a branch `new_feature` use: 
-`git://github.com/BinaryAnalysisPlatform/bap#new_feature`
+`git://github.com/BinaryAnalysisPlatform/bap.git#new_feature`
 
 In order to remove pin and return to a released BAP, issue
 
