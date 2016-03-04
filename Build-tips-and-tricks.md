@@ -1,6 +1,6 @@
 # Installing on a fresh Ubuntu or Mac OS X
 
-First of all we need to install `opam`.
+First of all we need to install `opam-1.2.2` or later.
 To get the latest `opam` in Ubuntu do the following:
 ```shell
 sudo add-apt-repository --yes ppa:avsm/ppa
@@ -15,7 +15,7 @@ sudo port install opam
 
 Next we need to initialize opam and to install OCaml compiler (I suggest to answer yes, to all question, that opam may ask you):
 ```shell
-opam init --comp=4.02.1
+opam init --comp=4.02.3
 eval `opam config env`
 ```
 And finally we can install bap and all its system dependencies
