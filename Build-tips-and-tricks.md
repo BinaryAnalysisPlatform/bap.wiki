@@ -77,7 +77,7 @@ If you don't want to upgrade all your opam stack, then you can upgrade just bap,
 opam upgrade bap
 ```
 
-# Compiling BAP from source tree
+# Compiling BAP from a source tree
 
 This is only needed if you're going to change BAP sources, it is not needed or recommended 
 way of using BAP. You can always get the latest version with `opam`. 
