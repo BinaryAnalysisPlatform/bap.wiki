@@ -8,7 +8,7 @@ BAP ships a vagrant file, that will provision Ubuntu Trusty with the latest BAP 
 If running Windows, add
 `config.vm.synced_folder ".", "/vagrant", type: "virtualbox"`
 
-to the Vagrantfile to avoid [this](http://stackoverflow.com/questions/34176041/vagrant-with-virtualbox-on-windows10-rsync-could-not-be-found-on-your-path) error:
+to the Vagrantfile to avoid [this](http://stackoverflow.com/questions/34176041/vagrant-with-virtualbox-on-windows10-rsync-could-not-be-found-on-your-path) error.
 
 
     
