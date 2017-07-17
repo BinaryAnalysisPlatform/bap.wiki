@@ -59,7 +59,9 @@ opam install bap.1.0.0
 
 ### LLVM is not found 
 
-We can use llvm-3.4 or llvm-3.8 as our backend. Other versions are not supported (LLVM API is very unstable, so it is hard for us to follow all versions). 
+We can use llvm-3.4 or llvm-3.8 as our backend. Other versions are not supported (LLVM API is very unstable, so it is hard for us to follow all versions).
+
+If you want to use llvm-3.8 you may use `opam depext --install conf-llvm.3.8` prior to running `opam install bap` to satisfy the requirements.  The default for the project is llvm3.4 but running the above will satisfy the dependency
 
 
 # Linux
