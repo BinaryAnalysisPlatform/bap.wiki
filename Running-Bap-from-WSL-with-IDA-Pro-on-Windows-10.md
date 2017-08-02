@@ -7,6 +7,9 @@ This is how a co-worker and I got BAP running from WSL under Windows 10 so that 
 **General troubleshooting:**
 * Sometimes the opam depext install command will segfault.  The problem seems to be related to Out-of-memory in a long compilation chain where WSL holds memory too long.
   * The solution is to simply close and re-open all Bash windows then run same command again.
+* Using existing idb files DOES NOT WORK YET.
+  * We are still troubleshooting the problem but it likely revolves around the abuse of lxss and lxss metadata etc since IDA pro is creating the file outside of lxss.
+  * You can still analyze the file with ida generating a raw analysis.
 
 **Follow normal bap install instructions for bare BAP**
 
