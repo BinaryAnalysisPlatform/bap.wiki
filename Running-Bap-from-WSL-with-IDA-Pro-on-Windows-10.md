@@ -56,4 +56,4 @@ run `mklink /D C:\tmp C:\Users\<User>\AppData\Local\lxss\rootfs\tmp`
 
 **Re-eval your opam stuff so bap will be available**
 
-`eval `opam config env``
+'eval `opam config env`'
