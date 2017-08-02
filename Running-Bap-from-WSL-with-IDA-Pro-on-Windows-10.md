@@ -1,0 +1,57 @@
+# Running Bap from WSL with Windows 10 and IDA Pro
+
+This is how a co-worker and I got BAP running from WSL under Windows 10 so that we could use our current IDA Pro windows license and still benefit from using IDA as the symbolizer!  Hopefully everyone else can benefit too.
+
+**General troubleshooting:**
+* Sometimes the opam depext install command will segfault.  The problem seems to be related to Out-of-memory in a long compilation chain where WSL holds memory too long.
+  * The solution is to simply close and re-open all Bash windows then run same command again.
+
+**Follow normal bap install instructions for bare BAP**
+
+* I personally do an exotic install with llvm3.8 and the master branch using the --dev-repo install.
+* I manually install all the deps with something like the following so I don't have to use depext to install BAP itself (and work around the llvm3.4 dependency)
+  * I run `sudo apt-get install clang dejagnu libcurl4-gnutls-dev libgmp-dev libzip-dev ncurses-dev pkg-config zlib1g-dev`
+* If using llvm3.8, add llvm3.8 to your path in the 'Update Path' step
+
+
+**Create fake IDA directory in WSL/Bash**
+
+`mkdir ~/idabins`
+`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaq.exe idaq`
+`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaq64.exe idaq64`
+`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaw.exe idal`
+`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaw64.exe idal64`
+`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/cfg cfg`
+`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/plugins plugins`
+
+**Update PATH variable in .bashrc**
+
+`export PATH=$PATH:~/idabin`
+
+If using llvm3.8: `export PATH=$PATH:/usr/lib/llvm-3.8/bin`
+
+close and rerun your shell or `source ~/.bashrc`
+
+**Change permissions in Windows IDA directory (base, cfg, and plugins)**
+
+Use the gui to change permissions-->add modify and write to regular 'Users'
+
+**Add a tmp dir mapping into lxss (This is not technically a supported mode.  Use at OWN RISK)**
+
+**Start Admin cmd prompt and run the following replacing <User> with your user acct**
+
+run `mklink /D C:\tmp C:\Users\<User>\AppData\Local\lxss\rootfs\tmp`
+
+**Update locate DB so conf-ida will be happy**
+
+`sudo updatedb`
+
+**Update and install opam packages**
+
+`opam depext --install conf-binutils`
+`opam depext --install conf-ida`
+`opam install bap bap-ida-python`
+
+**Re-eval your opam stuff so bap will be available**
+
+`eval `opam config env``
