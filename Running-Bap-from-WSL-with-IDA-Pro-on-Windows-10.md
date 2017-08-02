@@ -2,6 +2,8 @@
 
 This is how a co-worker and I got BAP running from WSL under Windows 10 so that we could use our current IDA Pro windows license and still benefit from using IDA as the symbolizer!  Hopefully everyone else can benefit too.
 
+## WARNING:  This is not a supported use of the LXSS WSL technology.  Using windows mklink into the lxss like we do is an abuse of the filesystem abstractions and may break with any release of WSL.
+
 **General troubleshooting:**
 * Sometimes the opam depext install command will segfault.  The problem seems to be related to Out-of-memory in a long compilation chain where WSL holds memory too long.
   * The solution is to simply close and re-open all Bash windows then run same command again.
