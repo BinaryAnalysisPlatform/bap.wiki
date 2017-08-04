@@ -20,16 +20,16 @@ This is how a co-worker and I got BAP running from WSL under Windows 10 so that 
 
 
 **Create fake IDA directory in WSL/Bash**
-
-`mkdir ~/idabins`
-`cd ~/idabins`
-`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaq.exe idaq`
-`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaq64.exe idaq64`
-`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaw.exe idal`
-`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaw64.exe idal64`
-`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/cfg cfg`
-`ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/plugins plugins`
-
+```
+mkdir ~/idabins
+cd ~/idabins
+ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaq.exe idaq
+ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaq64.exe idaq64
+ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaw.exe idal
+ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/idaw64.exe idal64
+ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/cfg cfg
+ln -s /mnt/c/Program\ Files\ \(x86\)/IDA\ 6.95/plugins plugins
+```
 **Update PATH variable in .bashrc**
 
 `export PATH=$PATH:~/idabin`
