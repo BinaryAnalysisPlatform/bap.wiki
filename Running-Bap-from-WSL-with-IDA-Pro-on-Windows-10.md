@@ -10,7 +10,7 @@ This is how a co-worker and I got BAP running from WSL under Windows 10 so that 
 * Using existing idb files DOES WORK with behavioral oddities and a WORKAROUND.
   * We are still troubleshooting the problem but it likely revolves around the abuse of lxss and lxss metadata etc since IDA pro is creating the file outside of lxss.
   * The problem for bap is that it tries to call unlink on the drvfs file which is not supported correctly/currently by WSL.  You can work around this by setting BAP_IDA_DEBUG=3 which prevents BAP from trying to delete all the temp files.
-  *  I believe the root problem is mentioned here:https://github.com/Microsoft/BashOnWindows/issues/966.  I have tried installing the windows insider build with the fix in...but either...it's not in, or I don't understand the underlying nature of the problem with bap.  strace shows the unlink when compiling cmxs's is a problem even when bap is not trying to delete it's spare IDA files.
+  *  I believe the root problem is mentioned here :https://github.com/Microsoft/BashOnWindows/issues/966, and https://github.com/Microsoft/BashOnWindows/issues/2012.  I have tried installing the windows insider build with the fix in...but either...it's not in, or I don't understand the underlying nature of the problem with bap.  strace shows the unlink when compiling cmxs's is a problem even when bap is not trying to delete it's spare IDA files.
 
 
 **Follow normal bap install instructions for bare BAP**
