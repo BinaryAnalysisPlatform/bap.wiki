@@ -65,6 +65,8 @@ eval `opam config env`
 ```
 
 **Work around to allow ida and bap to talk**
+
 export BAP_IDA_DEBUG=3
+
 IDA pro will complain about an idb already existing.  Just close the window or select leave unpacked.
 Not the simplest workflow...but now you have windows IDA PRo symbolizer working with WSL/Bash BAP.
