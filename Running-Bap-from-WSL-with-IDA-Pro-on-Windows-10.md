@@ -53,10 +53,11 @@ run `mklink /D C:\tmp C:\Users\<User>\AppData\Local\lxss\rootfs\tmp`
 `sudo updatedb`
 
 **Update and install opam packages**
-
-`opam depext --install conf-binutils`
-`opam depext --install conf-ida`
-`opam install bap bap-ida-python`
+```
+opam depext --install conf-binutils
+opam depext --install conf-ida
+opam install bap bap-ida-python
+```
 
 **Re-eval your opam stuff so bap will be available**
 ```
