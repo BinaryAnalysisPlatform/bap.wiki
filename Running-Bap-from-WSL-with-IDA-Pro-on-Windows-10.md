@@ -59,8 +59,9 @@ run `mklink /D C:\tmp C:\Users\<User>\AppData\Local\lxss\rootfs\tmp`
 `opam install bap bap-ida-python`
 
 **Re-eval your opam stuff so bap will be available**
-
-'eval `opam config env`'
+```
+eval `opam config env`
+```
 
 **Work around to allow ida and bap to talk**
 export BAP_IDA_DEBUG=3
