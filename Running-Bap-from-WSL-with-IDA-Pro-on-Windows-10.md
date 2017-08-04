@@ -7,9 +7,9 @@ This is how a co-worker and I got BAP running from WSL under Windows 10 so that 
 **General troubleshooting:**
 * Sometimes the opam depext install command will segfault.  The problem seems to be related to Out-of-memory in a long compilation chain where WSL holds memory too long.
   * The solution is to simply close and re-open all Bash windows then run same command again.
-* Using existing idb files DOES NOT WORK YET.
+* Using existing idb files DOES WORK with behavioral oddities and a WORKAROUND.
   * We are still troubleshooting the problem but it likely revolves around the abuse of lxss and lxss metadata etc since IDA pro is creating the file outside of lxss.
-  * You can still analyze the file with ida generating a raw analysis.
+  * The problem for bap is that it tried to call unlink on the drvfs file which is not supported correctly/currently by WSL.  You can work around this by setting BAP_IDA_DEBUG=3 which prevents BAP from trying to delete all the temp files.
 
 **Follow normal bap install instructions for bare BAP**
 
@@ -61,3 +61,8 @@ run `mklink /D C:\tmp C:\Users\<User>\AppData\Local\lxss\rootfs\tmp`
 **Re-eval your opam stuff so bap will be available**
 
 'eval `opam config env`'
+
+**Work around to allow ida and bap to talk**
+export BAP_IDA_DEBUG=3
+IDA pro will complain about an idb already existing.  Just close the window or select leave unpacked.
+Not the simplest workflow...but now you have windows IDA PRo symbolizer working with WSL/Bash BAP.
