@@ -5,6 +5,7 @@ This is how a co-worker and I got BAP running from WSL under Windows 10 so that 
 ## WARNING:  This is not a supported use of the LXSS WSL technology.  Using windows mklink into the lxss like we do is an abuse of the filesystem abstractions and may break with any release of WSL.
 
 **General troubleshooting:**
+* The **FIRST** time you get IDA Pro to run in this manner, it stall execution and complain about an existing idb file.  Just close the prompt window and everything will work from there on out.  I don't know why this occurs yet:).
 * Sometimes the opam depext install command will segfault.  The problem seems to be related to Out-of-memory in a long compilation chain where WSL holds memory too long.
   * The solution is to simply close and re-open all Bash windows then run same command again.
 * Using existing idb files DOES WORK with behavioral oddities and a WORKAROUND.
