@@ -1,3 +1,5 @@
+### This works around the opam file encoded depext llvm3.4 dependency by simply not using depext to install bap itself.
+
 `sudo apt-get install clang dejagnu libcurl4-gnutls-dev libgmp-dev libzip-dev ncurses-dev pkg-config zlib1g-dev binutils binutils-dev python`
 
 `sudo apt-get install llvm-3.8 llvm-3.8-dev`
