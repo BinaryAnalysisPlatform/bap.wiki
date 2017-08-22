@@ -19,7 +19,8 @@ sudo apt-get install clang dejagnu libcurl4-gnutls-dev libgmp-dev libzip-dev ncu
 `opam depext --install conf-ida`
 
 #Install bap and ida pro bindings/pluginstuff
-
-`opam install bap bap-ida-python`
+```
+opam install bap bap-ida-python
 
 eval `opam config env`
+```
