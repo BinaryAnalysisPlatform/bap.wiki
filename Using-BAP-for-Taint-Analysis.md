@@ -7,7 +7,7 @@ If you don't want to use IDA you need to pass all options to bap manually, and i
 
 ## Running Primus Taint Analysis
 
-Primus is a Microexecution framework that evaluates a program lifted into the BAP Intermediate Representation and provides callbacks that a user could leverage for a different kind of analysis. The [Bap_taint][2] framework provides a generic OCaml interface for taint analysis. It can also be accessed from [Primus Lisp][3]. There are also convenience passes, that can introduce taint for you, for example, the [taint][4] pass can taint values based on the program terms where they are generated. 
+Primus is a Microexecution framework that evaluates a program lifted into the BAP Intermediate Representation and provides callbacks that a user could leverage for a different kind of analysis. The [Bap_taint][2] framework provides a generic OCaml interface for taint analysis. It can also be accessed from [Primus Lisp][3]. There are also convenience passes, that can introduce taint for you, for example, the `taint` pass can taint values based on the program terms where they are generated. 
 
 ### The simplest example
 
@@ -88,13 +88,13 @@ A recipe is a simple `zip` file and you can use Emacs to edit it directly. Bewar
 
 [1]: https://github.com/BinaryAnalysisPlatform/bap-ida-python/blob/master/docs/IDAPython_on_IDADemo.md
 
-[2]: hhttp://binaryanalysisplatform.github.io/bap/api/master/bap-taint/Bap_taint/Std/index.html
+[2]: https://binaryanalysisplatform.github.io/bap/api/master/bap-taint/Bap_taint/Std/index.html
 
-[3]: http://binaryanalysisplatform.github.io/bap/api/master/primus/lisp/#sec-7-89
-[4]: http://binaryanalysisplatform.github.io/bap/api/man1/bap-plugin-taint.1.html
+[3]: https://binaryanalysisplatform.github.io/bap/api/lisp/#sec-7-89
+[4]: https://binaryanalysisplatform.github.io/bap/api/man1/bap-plugin-taint.1.html
 
-[5]: http://binaryanalysisplatform.github.io/bap/api/lisp/#sec-7-89
-[6]: http://binaryanalysisplatform.github.io/bap/api/lisp/#sec-7-90
+[5]: https://binaryanalysisplatform.github.io/bap/api/lisp/#sec-7-89
+[6]: https://binaryanalysisplatform.github.io/bap/api/lisp/#sec-7-90
 [7]: https://github.com/BinaryAnalysisPlatform/bap-plugins/tree/master/saluki
 [8]: https://github.com/BinaryAnalysisPlatform/bap-plugins/blob/master/saluki/paper.pdf
 [10]: https://github.com/BinaryAnalysisPlatform/bap/blob/master/plugins/primus_test/lisp/check-value.lisp
