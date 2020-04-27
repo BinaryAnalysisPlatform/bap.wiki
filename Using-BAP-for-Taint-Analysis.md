@@ -2,7 +2,7 @@
 
 The easiest way to use the BAP taint engine is to use IDA. In fact even [IDA Free will work][1]. Just point your mouse to a variable (in disassembler view or in a decompilation view) and hit `Shift-A` if you want to taint the value stored in this variable, or `Ctrl-Shift-A` if you want to taint a value to which the value stored in the variable is pointing. The bap-ida-python will assemble all the necessary flags and run bap for you and will display results by highlighting the tainted program terms. 
 
-If you don't want to use IDA you need to pass all options to bap manually, and it could be cumbersome. Fortunately, we have a new mechanism in bap 1.4, called recipes, that can assembled all command line options along with utility file in one file. But later about this. 
+If you don't want to use IDA you need to pass all options to bap manually, and it could be cumbersome. Fortunately, we have a new mechanism in bap 1.4, called recipes, that can assemble all command-line options along with utility files in one file. But later about this. 
 
 
 ## Running Primus Taint Analysis
@@ -25,7 +25,7 @@ bap ./exe --taint-reg=malloc_result \
        --report-progress    
 ```
 
-Of course, with the new recipe system, it could be as easy as `bap ./exe --taint-reg=malloc_result --recipe=propagate-taint`, if you have the propagate-taint recipe available. However, before that, let's look underneath the hood, and try to understand what each option means. All options are explained in detail in the help pages of the corresponding plugins. I.e., to understand the `--taint-reg` option read `bap --help-taint` and find the `reg` option. Or use the pre-generated [online man page][4]. Nevertheless, let's go through all of them.
+Of course, with the new recipe system, it could be as easy as `bap ./exe --taint-reg=malloc_result --recipe=propagate-taint`, if you have the propagate-taint recipe available. However, before that, let's look underneath the hood, and try to understand what each option means. All options are explained in detail in the help pages of the corresponding plugins. I.e., to understand the `--taint-reg` option read `bap --help` and find the `reg` option. Nevertheless, let's go through all of them.
 
 The `--taint-reg=malloc_result` option marks each term that has this variable as a term that produces tainted values. So every time we evaluate the return argument of a call to malloc, we taint the value. 
 
@@ -47,7 +47,7 @@ The `--print-bir-attr=tainted-{ptrs,regs}` tells the printer to output the taint
 
 Finally, the `--dump=bir:result.out`  tells to output the IR to the `result.out`.
 
-The `--report-progress` is here just to make you occupied while your are waiting for the analysis to finish.
+The `--report-progress` is here just to make you occupied while you're are waiting for the analysis to finish.
 
 ### Analyzing results
 
@@ -67,7 +67,7 @@ $ grep 0000019d: result.out
 
 ### Real World Analysis
 
-Of course, greping the IR dump is hardly the best way of analyzing the results of taint analysis. The real world analysis would be either written in OCaml, as [Saluki][7] (see also the [paper][8 or in Primus Lisp, like [Check value][10] the modern reimplementation of Saluki (part of it). Here is how the [check-value][11] is used to check that the values of some functions are checked. Those analyses could be run using the `--primus-lisp-load` option.
+Of course, greping the IR dump is hardly the best way of analyzing the results of taint analysis. The real-world analysis would be either written in OCaml, as [Saluki][7] (see also the [paper][8 or in Primus Lisp, like [Check value][10] the modern reimplementation of Saluki (part of it). Here is how the [check-value][11] is used to check that the values of some functions are checked. Those analyses could be run using the `--primus-lisp-load` option.
 
 
 ### Using Recipes
@@ -84,17 +84,17 @@ and now running taint analysis is much easier
 bap ./exe --recipe=propagate-taint --taint-reg=malloc_result
 ```
 
-A recipe is a simple `zip` file and you can use Emacs to edit it directly. Beware, this is a new feature, and there are still some lurking bugs as well as lack of documentation. So don't hesitate to ask. You can use our [gitter for immediate help][12]
+A recipe is a simple `zip` file and you can use Emacs to edit it directly. Beware, this is a new feature, and there are still some lurking bugs as well as the lack of documentation. So don't hesitate to ask. You can use our [gitter for the immediate help][12]
 
 [1]: https://github.com/BinaryAnalysisPlatform/bap-ida-python/blob/master/docs/IDAPython_on_IDADemo.md
 
-[2]: http://binaryanalysisplatform.github.io/bap/api/master/Bap_taint.Std.html
+[2]: hhttp://binaryanalysisplatform.github.io/bap/api/master/bap-taint/Bap_taint/Std/index.html
 
-[3]: http://binaryanalysisplatform.github.io/bap/api/master/primus/lisp/#sec-7-48
-[4]: http://binaryanalysisplatform.github.io/bap/api/master/man1/bap-plugin-taint.1.html
+[3]: http://binaryanalysisplatform.github.io/bap/api/master/primus/lisp/#sec-7-89
+[4]: http://binaryanalysisplatform.github.io/bap/api/man1/bap-plugin-taint.1.html
 
-[5]: http://binaryanalysisplatform.github.io/bap/api/master/primus/lisp/#sec-7-50
-[6]: http://binaryanalysisplatform.github.io/bap/api/master/primus/lisp/#sec-7-51
+[5]: http://binaryanalysisplatform.github.io/bap/api/lisp/#sec-7-89
+[6]: http://binaryanalysisplatform.github.io/bap/api/lisp/#sec-7-90
 [7]: https://github.com/BinaryAnalysisPlatform/bap-plugins/tree/master/saluki
 [8]: https://github.com/BinaryAnalysisPlatform/bap-plugins/blob/master/saluki/paper.pdf
 [10]: https://github.com/BinaryAnalysisPlatform/bap/blob/master/plugins/primus_test/lisp/check-value.lisp
