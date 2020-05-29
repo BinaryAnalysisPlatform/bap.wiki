@@ -1,3 +1,10 @@
+# Getting latest development version
+
+We have the opam-repository that is automatically updated with the new version of bap every time we merge a PR to the master branch (in fact it just pulls the source code from the master branch of BAP upstream repository). Therefore to get access to the latest development of BAP just add it to the list of your opam repositories, with the following command:
+```
+opam repo add bap-testing git+https://github.com/BinaryAnalysisPlatform/opam-repository#testing
+```
+
 # Building BAP repository
 
 Disclaimer, it is easier to build and install bap using opam. But if you really want to have the source code of bap and an ability to modify and reinstall it, here are simple instructions. 
@@ -16,18 +23,7 @@ opam pin remove bap
 make && make reinstall
 ```
 
-# Getting latest development version
 
-We have the opam-repository that is automatically updated with the new version of bap every time we merge a PR to the master branch (in fact it just pulls the source code from the master branch of BAP upstream repository). Therefore to get access to the latest development of BAP just add it to the list of your opam repositories, with the following command:
-```
-opam repo add bap-testing git+https://github.com/BinaryAnalysisPlatform/opam-repository#testing
-```
-
-In order to remove pin and return to a released BAP, issue
-
-```shell
-opam pin remove bap
-```
 
 
 # Staying in sync
