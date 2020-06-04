@@ -16,7 +16,8 @@ git clone git@github.com:BinaryAnalysisPlatform/bap.git
 cd bap
 # the next three commands will install bap depedencies from opam
 opam pin add . -n 
-opam install bap --deps-only 
+opam depext bap # installs the system dependencies
+opam install bap --deps-only # installs OCaml dependencies
 opam pin remove bap
 # enables every bap component
 ./configure --enable-everything --prefix=`opam config var prefix`
