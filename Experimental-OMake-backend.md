@@ -1,5 +1,5 @@
 # Introduction
-OMake is one of the compilation backends for OASIS. It is extremely fast and on my machine with 10 cores builds BAP 10 times faster (in two minutes from scratch on mine 2Gh machine). It is also extremely fast on rebuilding and can redeploy BAP after a deep change in the matter of milliseconds. It also has a lot of interesting features, like incremental building, when an omake server is polling for changes in the file system and triggers rebuild as soon as you hit save. OMake also watches for the changes in dependencies outside of the source tree, so if you have any external library updated it will notice it and correctly rebuild the dependencies (no more "inconsistent assumptions"). 
+OMake is one of the compilation backends for OASIS. It is extremely fast and on my machine with 10 cores builds BAP 10 times faster (in two minutes from scratch on mine 2Gh machine). It is also extremely fast on rebuilding and can redeploy BAP after a deep change in the matter of milliseconds. It also has a lot of interesting features, like incremental building, when an omake server is polling for changes in the file system and triggers rebuild as soon as you hit save. OMake also watches for the changes in dependencies outside of the source tree, so if you have any external library updated it will notice it and correctly rebuild the dependencies (no more "inconsistent assumptions").
 
 # How to use it
 
@@ -13,7 +13,7 @@ opam pin remove bap
 ```
 1. install the fixed version of oasis
 ```
-opam pin add oasis git@github.com:BinaryAnalysisPlatform/oasis.git 
+opam pin add oasis git@github.com:BinaryAnalysisPlatform/oasis.git
 ```
 2. run the specially prepared configure script
 ```
@@ -31,7 +31,7 @@ make && make reinstall
 
 There are a couple of caveats though, that is why it is not our default build system. First of all, for omake backend to work, we had to submit a few patches to OASIS. While they are pending, we need to use our own fork:
 
-    opam pin add oasis git@github.com:BinaryAnalysisPlatform/oasis.git 
+    opam pin add oasis git@github.com:BinaryAnalysisPlatform/oasis.git
 
 Another issue is that OMake backend doesn't support OASIS variables and conditional compilation. This immediately bars omake as a default backend, since we rely on the configuration variables a lot. But for the development mode, when we build all targets in the repository, it is not a big deal. As a workaround, we turn all conditional compilation into unconditional and hardcode variables for LLVM and C++ (and any other that we might need in the future) in corresponding OMakefiles.
 
@@ -53,14 +53,23 @@ Yes, omake indeed builds in the same tree as the source code, polluting it with 
 
 We also extended the `.gitingnore` file so that git didn't get overwhelmed by all the garbage. If you need to remove this garbage, then just do `git clean -idx`.
 
-## Occasional errors in setup.log.om 
+## Occasional errors in setup.log.om
 
-It could be an indentation error or an unbound variable. Just delete this file and it will be recreated (hopefully) without errors. This issue is still under investigation, looks like a race condition. Fortunately, it occurs rather rarely. 
- 
+It could be an indentation error or an unbound variable. Just delete this file and it will be recreated (hopefully) without errors. This issue is still under investigation, looks like a race condition. Fortunately, it occurs rather rarely.
+
 ## The `next-error` (aka `C-x ~`) Emacs function doesn't work with OMake
 
 Since OMake is not reporting full paths in the error messages, the `next-error` function is unable to find the location of the file. There is an [omake-mode][1] that provides error handling and more things, which we can use directly or utilize for building our own omake mode. However, in the modern world, we mostly rely on Merlin (which works) for handling errors and the compiler is mostly used for inter-module type checking (for which error messages didn't work correctly even before)
 
+## Changes in C++ files (*.hpp and *.cpp) are not tracked
 
+Since OASIS doesn't support C++ sources we are specifying only C sources in the oasis specification and C++ targets are not registered in the omake backend. As a result a change to one of the C++ components remained unchanged and the libraries are not rebuilt. Mitigation, (re)compile the project after a changes in `CXX_FOLDER` with the following command:
+
+```
+   (cd CXX_FOLDER && omake clean); make && make reinstall
+```
+E.g.,
+```
+   (cd lib/bap_llvm && omake clean); make && make reinstall
+```
 [1]: https://bitbucket.org/camlspotter/omake-mode/src/default/omake-mode.el
-
