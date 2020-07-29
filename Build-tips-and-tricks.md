@@ -5,6 +5,17 @@ We have the opam-repository that is automatically updated with the new version o
 opam repo add bap-testing git+https://github.com/BinaryAnalysisPlatform/opam-repository#testing
 ```
 
+and then you can do 
+```
+opam install bap
+```
+
+to get the latest version of BAP, or, if you miss the system dependencies, 
+```
+opam depext --install bap
+```
+
+
 # Building BAP repository
 
 Disclaimer, it is easier to build and install bap using opam. But if you really want to have the source code of bap and an ability to modify and reinstall it, here are simple instructions. 
