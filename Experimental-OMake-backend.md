@@ -57,19 +57,22 @@ We also extended the `.gitingnore` file so that git didn't get overwhelmed by al
 
 It could be an indentation error or an unbound variable. Just delete this file and it will be recreated (hopefully) without errors. This issue is still under investigation, looks like a race condition. Fortunately, it occurs rather rarely.
 
-## The `next-error` (aka `C-x ~`) Emacs function doesn't work with OMake
+## Enabling `next-error` (aka `C-x ~`) Emacs function for OMake
 
-Since OMake is not reporting full paths in the error messages, the `next-error` function is unable to find the location of the file. There is an [omake-mode][1] that provides error handling and more things, which we can use directly or utilize for building our own omake mode. However, in the modern world, we mostly rely on Merlin (which works) for handling errors and the compiler is mostly used for inter-module type checking (for which error messages didn't work correctly even before)
+To enable directory tracking we need to pass the `-w` option to _omake_, e.g., using the following compilation command,
+```
+omake -w && make reinstall
+```
 
 ## Changes in C++ files (*.hpp and *.cpp) are not tracked
 
 Since OASIS doesn't support C++ sources we are specifying only C sources in the oasis specification and C++ targets are not registered in the omake backend. As a result a change to one of the C++ components remained unchanged and the libraries are not rebuilt. Mitigation, (re)compile the project after a changes in `CXX_FOLDER` with the following command:
 
 ```
-   (cd CXX_FOLDER && omake clean); make && make reinstall
+   rm -f _build/build_plugins/llvm; (cd CXX_FOLDER && omake clean); make && make reinstall
 ```
 E.g.,
 ```
-   (cd lib/bap_llvm && omake clean); make && make reinstall
+   rm -f _build/build_plugins/llvm; (cd lib/bap_llvm && omake clean); make && make reinstall
 ```
 [1]: https://bitbucket.org/camlspotter/omake-mode/src/default/omake-mode.el
