@@ -69,10 +69,10 @@ omake -w && make reinstall
 Since OASIS doesn't support C++ sources we are specifying only C sources in the oasis specification and C++ targets are not registered in the omake backend. As a result a change to one of the C++ components remained unchanged and the libraries are not rebuilt. Mitigation, (re)compile the project after a changes in `CXX_FOLDER` with the following command:
 
 ```
-   rm -f _build/build_plugins/llvm; (cd CXX_FOLDER && omake clean); make && make reinstall
+   (cd _build/built_plugins && rm -rf CXX_DEPS); (cd CXX_FOLDER && omake clean); omake -w && make reinstall
 ```
-E.g.,
+Where `CXX_DEPS` is the list of plugins that depend on the library in `CXX_FOLDER`, e.g.,
 ```
-   rm -f _build/build_plugins/llvm; (cd lib/bap_llvm && omake clean); make && make reinstall
+   (cd _build/built_plugins && rm -rf llvm x86); (cd lib/bap_llvm && omake clean); omake -w && make reinstall
 ```
 [1]: https://bitbucket.org/camlspotter/omake-mode/src/default/omake-mode.el
