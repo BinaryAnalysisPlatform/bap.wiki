@@ -5,12 +5,12 @@ We have the opam-repository that is automatically updated with the new version o
 opam repo add bap-testing git+https://github.com/BinaryAnalysisPlatform/opam-repository#testing
 ```
 
-and then you can do 
+and then you can do
 ```
 opam install bap
 ```
 
-to get the latest version of BAP, or, if you miss the system dependencies, 
+to get the latest version of BAP, or, if you miss the system dependencies,
 ```
 opam depext --install bap
 ```
@@ -18,15 +18,15 @@ opam depext --install bap
 
 # Building BAP repository
 
-Disclaimer, it is easier to build and install bap using opam. But if you really want to have the source code of bap and an ability to modify and reinstall it, here are simple instructions. 
+Disclaimer, it is easier to build and install bap using opam. But if you really want to have the source code of bap and an ability to modify and reinstall it, here are simple instructions.
 
 ```
 opam switch create 4.09.0 # creates a new switch
 eval $(opam env) # activates the opam switch
-git clone git@github.com:BinaryAnalysisPlatform/bap.git 
+git clone git@github.com:BinaryAnalysisPlatform/bap.git
 cd bap
 # the next three commands will install bap depedencies from opam
-opam pin add . -n 
+opam pin add . -n
 opam depext bap # installs the system dependencies
 opam install bap --deps-only # installs OCaml dependencies
 opam pin remove bap
@@ -35,8 +35,35 @@ opam pin remove bap
 make && make reinstall
 ```
 
+# Setting/Changing the LLVM version
 
+You can set the LLVM version before BAP is installed using the
+opam configuration parameter `llvm-config`,
 
+```
+opam config set llvm-config <path-to-llvm-config>
+```
+
+E.g.,
+
+```
+opam config set llvm-config llvm-config-9
+```
+
+You can specify a full path, if you want to use local installation.
+
+If bap is already installed or if it is partially installed, then you need to
+reinstall the conf-bap-llvm for the changes to take the effect,
+
+```
+opam reinstall conf-bap-llvm
+```
+
+This command will propagate the change to all dependent packages.
+
+Note, if your installation of BAP failed and you decided to try it
+with another version of LLVM, them issuing `opam install bap` will
+resume from the place where it has failed.
 
 # Staying in sync
 
