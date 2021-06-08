@@ -15,11 +15,14 @@ opam pin remove bap
 ```
 opam pin add oasis git@github.com:BinaryAnalysisPlatform/oasis.git
 ```
-2. run the specially prepared configure script
+2. install omake
 ```
-./configure-omake
+opam install omake
 ```
-3. (optional) update LLVM flags in `lib/bap_llvm/OMakefile`. This step could be done before `2` or after, shouldn't matter.
+3. run the specially prepared configure script
+```
+./configure-omake --with-llvm-version=10 --with-llvm-config=llvm-config-10
+```
 
 4. everything else is as usual
 ```
