@@ -49,13 +49,13 @@ this directly into your `.emacs`, but I prefer to keep it clean).
 (defun opam-path (path)
   (let ((opam-share-dir
          (shell-command-to-string
-          "echo -n `opam config var share`")))
+          "echo -n `opam var share`")))
     (concat opam-share-dir "/" path)))
 
 (add-to-list 'load-path (opam-path "emacs/site-lisp"))
+
+;; comment out the following two lines if you would like to use tuareg from melpa
 (add-to-list 'load-path (opam-path "tuareg"))
-
-
 (load "tuareg-site-file")
 
 (require 'ocp-indent)
@@ -98,7 +98,7 @@ this directly into your `.emacs`, but I prefer to keep it clean).
   (interactive nil)
   (dolist (var
            (car (read-from-string
-                 (shell-command-to-string "opam config env --sexp"))))
+                 (shell-command-to-string "opam env --sexp"))))
     (setenv (car var) (cadr var))))
 
 (provide 'ocaml)
@@ -136,3 +136,35 @@ PKG cmdliner
 Sometimes Merlin gets very confused, especially when after you've made 
 `opam update`. In that case it can be healed by killing him and
 starting from scratch with `M-x merlin-restart-process` command.
+
+## Extras
+
+### Using Helm
+
+If you prefer helm then the following three lines will greatly improve your experience with OCaml,
+```
+(add-hook 'merlin-mode-hook 'merlin-use-merlin-imenu)
+
+(define-key merlin-mode-map (kbd "C-c TAB") 'helm-company)
+(define-key merlin-mode-map (kbd "C-c i") 'helm-imenu)
+(define-key merlin-mode-map (kbd "C-c I") 'helm-imenu-in-all-buffers)
+```
+
+Also, for project-wise search and file opening, which is OCaml-specific, so it is good to place it in your .emacs file, you can add the following,
+```
+(global-set-key (kbd "C-x b") 'helm-buffers-list)
+(global-set-key (kbd "C-x p") 'helm-browse-project)
+(global-set-key (kbd "C-x l") 'helm-grep-do-git-grep)
+(global-set-key (kbd "C-x a") 'helm-do-grep-ag)
+```
+
+The last one requires the `ag`, which could be installed with `sudo apt install silversearcher-ag` on an Ubuntu machine. 
+
+## Setting the project directory
+
+To make the bap root folder (or any other project root folder) the default folder, so that different search and file opening functions will start from the top of your project, add the `.dir-locals.el` file to the root of BAP, with the following contents,
+```
+((nil . ((default-directory . "<path-to-the-root>"))))
+```
+
+The path to the root has to be absolute, e.g., `"~/bap"` and be a literal string, otherwise emacs will complain about unsafe variables. 
