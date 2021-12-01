@@ -82,7 +82,15 @@ In case, if you really don't want to use `opam` you can still [install BAP from 
 [1]: https://opam.ocaml.org/doc/Install.html
 [2]: https://github.com/BinaryAnalysisPlatform/bap/wiki/Build-tips-and-tricks#compiling-bap-from-a-source-tree
 
+### bwrap: Failed to make / slave: Permission denied
 
+By default, `opam` initialization includes a sandboxing step, which fails when installing into an unprivileged LXC container. This is easily evaded by disabling sandboxing:
+```
+rm -r ~/.opam
+opam init --comp=4.09.0  --disable-sandboxing
+```
+
+See [ocaml/opam-repository#20093](https://github.com/ocaml/opam-repository/issues/20093) for details. 
 
 # Mac OS X
 
