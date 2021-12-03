@@ -13,7 +13,7 @@ opam pin remove bap
 ```
 1. install the fixed version of oasis
 ```
-opam pin add oasis git@github.com:BinaryAnalysisPlatform/oasis.git
+opam pin add oasis https://github.com/BinaryAnalysisPlatform/oasis.git
 ```
 2. install omake
 ```
