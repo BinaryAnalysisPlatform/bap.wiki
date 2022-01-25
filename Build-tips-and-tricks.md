@@ -26,10 +26,12 @@ eval $(opam env) # activates the opam switch
 git clone git@github.com:BinaryAnalysisPlatform/bap.git
 cd bap
 # the next three commands will install bap dependencies (but not bap) from opam
-opam pin add . -n
+opam pin add file://. -n
 opam depext bap # installs the system dependencies
 opam install bap --deps-only # installs OCaml dependencies
+opam install merlin ocp-indent # (optional) useful developers tools
 opam pin remove bap
+
 # enables every bap component and sets up llvm
 ./configure --enable-everything --prefix=`opam config var prefix` --with-llvm-version=9 --with-llvm-config=llvm-config-9
 make && make reinstall
