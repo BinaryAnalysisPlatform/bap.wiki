@@ -10,6 +10,11 @@ Go to the root directory of the BAP repository and perform the following steps:
 opam pin add . -n
 opam install bap --deps-only
 opam pin remove bap
+
+# install ghidra debian package, if you haven't yet
+sudo add-apt-repository ppa:ivg/ghidra -y
+sudo apt install libghidra-dev -y
+sudo apt install libghidra-data
 ```
 1. install the fixed version of oasis
 ```
