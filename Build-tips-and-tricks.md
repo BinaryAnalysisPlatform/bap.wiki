@@ -32,6 +32,11 @@ opam install bap --deps-only # installs OCaml dependencies
 opam install merlin ocp-indent # (optional) useful developers tools
 opam pin remove bap
 
+# install ghidra debian package or pass --disable-ghidra to configure in the next step
+sudo add-apt-repository ppa:ivg/ghidra -y
+sudo apt install libghidra-dev -y
+sudo apt install libghidra-data
+
 # enables every bap component and sets up llvm
 ./configure --enable-everything --prefix=`opam config var prefix` --with-llvm-version=9 --with-llvm-config=llvm-config-9
 make && make reinstall
